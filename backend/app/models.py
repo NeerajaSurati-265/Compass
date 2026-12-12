@@ -9,6 +9,7 @@ Concern = Literal["acne", "oiliness", "dryness", "dullness", "pigmentation",
 SkinType = Literal["oily", "dry", "combination", "normal", "sensitive"]
 Mode = Literal["default", "humid", "dry_cold", "travel", "lazy"]
 Category = Literal["cleanser", "toner", "serum", "moisturiser", "sunscreen", "eye", "mask"]
+Tier = Literal["essentials", "standard", "complete", "gentle"]
 
 ALL_CONCERNS: tuple[str, ...] = Concern.__args__
 ALL_SKIN_TYPES: tuple[str, ...] = SkinType.__args__
@@ -31,6 +32,7 @@ class Product(BaseModel):
     usage: str
     url: str
     image: str = ""
+    is_new: bool = False        # a new launch, from the snapshot's tags (see scripts/build_products.py)
 
 
 class SkinProfile(BaseModel):
@@ -98,6 +100,19 @@ class StepOut(RoutineStep):
     url: str
     image: str
     category: Category
+    optional: bool = False        # a weekly extra (the mask): nice to have, not a daily step
+
+
+class NewLaunchOut(BaseModel):
+    """'Try something new': one new launch picked in code. Not part of the routine or its total."""
+    id: str
+    name: str
+    category: Category
+    price_inr: int
+    url: str
+    image: str
+    key_ingredients: list[str]
+    reason: str
 
 
 class RoutineOut(BaseModel):
@@ -110,3 +125,6 @@ class RoutineOut(BaseModel):
     within_budget: bool | None = None    # None when there is no budget
     needs_dermatologist: bool
     source: Literal["ai", "fallback"]
+    tier: Tier | None = None             # how full the routine is, from the budget (see app/tiers.py)
+    tier_note: str | None = None         # why it's that size, e.g. "you don't need to spend more"
+    new_launch: NewLaunchOut | None = None

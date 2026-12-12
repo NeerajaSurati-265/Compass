@@ -32,6 +32,12 @@ CATEGORY_RULES = [
     ("moisturiser", ["moisturiser", "moisturizer", "cream", "creme", "gel"]),
 ]
 
+# Tags that mean "new launch" in the snapshot (there is no published_at/created_at field).
+# Only Pilgrim's "New Launch" product badge and the "just-launched" collection count.
+# NOT used: "new-launch" (on 52% of all products, a sale/collection tag) and "pilgrim-newbies"
+# (it includes long-standing products like the peeling solution).
+NEW_TAGS = {"tag__new_New Launch", "just-launched"}
+
 # Pilgrim concern tag -> Compass concerns (the Concern enum in app/models.py).
 CONCERN_TAGS = {
     "acne-acne-scar": ["acne"],
@@ -219,6 +225,7 @@ def main():
             "usage": usage,
             "url": p["url"],
             "image": p["image_url"],
+            "is_new": bool(NEW_TAGS & set(p["tags"])),
         })
         if skin_default:
             default_skin.append(p["title"])
@@ -238,6 +245,10 @@ def main():
     print("\nPer concern:")
     for name, count in Counter(c for p in products for c in p["concerns"]).most_common():
         print(f"  {name}: {count}")
+    new = [p["name"] for p in products if p["is_new"]]
+    print(f"\nNew launches (tags {sorted(NEW_TAGS)}): {len(new)}")
+    for t in new:
+        print("  -", t)
     print(f"\nSkipped (no category fits): {len(skipped)}")
     for t in skipped:
         print("  -", t)

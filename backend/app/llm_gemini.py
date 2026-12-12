@@ -91,9 +91,9 @@ def extract_profile(text: str, quiz_profile: SkinProfile | None) -> SkinProfile:
         raise LLMError(str(error), reason="invalid") from error
 
 
-def build_routine(profile: SkinProfile, mode: Mode, candidates: list[Product]) -> Routine:
+def build_routine(profile: SkinProfile, mode: Mode, candidates: list[Product], tier: str = "complete") -> Routine:
     """Call 2: profile + mode + candidate products -> Routine."""
-    answer = _ask(model_smart(), routine_system_prompt(mode), routine_user_message(profile, mode, candidates),
+    answer = _ask(model_smart(), routine_system_prompt(mode), routine_user_message(profile, mode, candidates, tier),
                   routine_schema([p.id for p in candidates]), thinking="low")
     try:
         return Routine.model_validate_json(answer)

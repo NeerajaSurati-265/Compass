@@ -46,7 +46,7 @@ export function Mascot({ offerTour, onShowMe, onExplore, onFound }: {
       <AnimatePresence>
         {found && (
           <motion.p initial={{ opacity: 0, y: 6, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0 }}
-            className="mt-2 rounded-full bg-peach px-4 py-1 font-semibold text-ink" role="status">
+            className="mt-2 rounded-full bg-accent px-4 py-1 font-semibold text-on-accent" role="status">
             You found me! ✨
           </motion.p>
         )}
@@ -55,7 +55,7 @@ export function Mascot({ offerTour, onShowMe, onExplore, onFound }: {
             className="mt-3 flex flex-col items-center gap-3 rounded-3xl border border-line bg-surface px-5 py-4">
             <p className="font-medium">Hi, I'm Compass! Want a quick tour?</p>
             <div className="flex gap-2">
-              <button onClick={onShowMe} className="min-h-11 rounded-full bg-peach px-5 font-semibold text-ink">Show me</button>
+              <button onClick={onShowMe} className="min-h-11 rounded-full bg-accent px-5 font-semibold text-on-accent">Show me</button>
               <button onClick={onExplore} className="min-h-11 rounded-full border border-line px-5 font-semibold">I'll explore</button>
             </div>
           </motion.div>

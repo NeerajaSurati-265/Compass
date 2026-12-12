@@ -1,109 +1,168 @@
 {
-    "am": [
-        {
-            "step": 1,
-            "product_id": "red-vine-face-wash-with-vitamin-c-aloe",
-            "reason": "Picked for your dullness.",
-            "how_to_use": "Massage onto damp face for 30\u201360 seconds, then rinse with water.",
-            "name": "Red Vine Youthful Glow Gel Face Wash with Vitamin C & Aloe",
-            "price_inr": 250,
-            "url": "https://discoverpilgrim.com/products/red-vine-face-wash-with-vitamin-c-aloe",
-            "image": "https://cdn.shopify.com/s/files/1/0620/1629/1045/files/1_d5c5fd35-3322-462c-9f2d-25e79ca17ed8.jpg?v=1773743727",
-            "category": "cleanser"
-        },
-        {
-            "step": 2,
-            "product_id": "2-kojic-acid-serum",
-            "reason": "Picked for your dullness.",
-            "how_to_use": "Apply 2\u20133 drops to clean skin and gently pat in.",
-            "name": "2% Kojic Acid Serum",
-            "price_inr": 350,
-            "url": "https://discoverpilgrim.com/products/2-kojic-acid-serum",
-            "image": "https://cdn.shopify.com/s/files/1/0620/1629/1045/files/1.3_White_background_cartoon_1080x1080_78223a58-9bbb-4fc2-8976-216e0be9b987.jpg?v=1760604344",
-            "category": "serum"
-        },
-        {
-            "step": 3,
-            "product_id": "korean-aloe-kojic-acid-oil-free-brightening-moisturizer",
-            "reason": "Picked for your dullness.",
-            "how_to_use": "Apply a small amount evenly over face and neck after serum.",
-            "name": "Korean Aloe & Kojic Acid Oil-Free Brightening Moisturizer",
-            "price_inr": 404,
-            "url": "https://discoverpilgrim.com/products/korean-aloe-kojic-acid-oil-free-brightening-moisturizer",
-            "image": "https://cdn.shopify.com/s/files/1/0620/1629/1045/files/1.2WhitebackgroundWithTexture_21a728c9-e835-4442-8c1b-eb2736f861f3.jpg?v=1795681075",
-            "category": "moisturiser"
-        },
-        {
-            "step": 4,
-            "product_id": "white-lotus-day-cream-spf-50-pa-with-camellia-yugdugu",
-            "reason": "Picked for your dullness.",
-            "how_to_use": "Apply generously as the last morning step; reapply every 2\u20133 hours outdoors.",
-            "name": "Korean White Lotus Tinted Day Cream SPF 50",
-            "price_inr": 408,
-            "url": "https://discoverpilgrim.com/products/white-lotus-day-cream-spf-50-pa-with-camellia-yugdugu",
-            "image": "https://cdn.shopify.com/s/files/1/0620/1629/1045/files/1_5cb90ad1-b26b-46d7-8a40-0b40888835a9.jpg?v=1771922202",
-            "category": "sunscreen"
-        }
+  "am": [
+    {
+      "step": 1,
+      "product_id": "red-vine-face-wash-with-vitamin-c-aloe",
+      "reason": "Picked for your dullness.",
+      "how_to_use": "Massage onto damp face for 30–60 seconds, then rinse with water.",
+      "name": "Red Vine Youthful Glow Gel Face Wash with Vitamin C & Aloe",
+      "price_inr": 250,
+      "url": "https://discoverpilgrim.com/products/red-vine-face-wash-with-vitamin-c-aloe",
+      "image": "https://cdn.shopify.com/s/files/1/0620/1629/1045/files/1_d5c5fd35-3322-462c-9f2d-25e79ca17ed8.jpg?v=1773743727",
+      "category": "cleanser",
+      "optional": false
+    },
+    {
+      "step": 2,
+      "product_id": "white-lotus-natural-face-mist-toner-with-camellia-witch-hazel",
+      "reason": "Picked for your dullness.",
+      "how_to_use": "Spray or pat onto clean skin before serum.",
+      "name": "White Lotus Natural Face Mist & Toner with Camellia & Witch Hazel",
+      "price_inr": 189,
+      "url": "https://discoverpilgrim.com/products/white-lotus-natural-face-mist-toner-with-camellia-witch-hazel",
+      "image": "https://cdn.shopify.com/s/files/1/0620/1629/1045/files/1_1cd4d05b-d01f-429a-8413-901b35a88bdd.jpg?v=1769517494",
+      "category": "toner",
+      "optional": false
+    },
+    {
+      "step": 3,
+      "product_id": "2-kojic-acid-serum",
+      "reason": "Picked for your dullness.",
+      "how_to_use": "Apply 2–3 drops to clean skin and gently pat in.",
+      "name": "2% Kojic Acid Serum",
+      "price_inr": 350,
+      "url": "https://discoverpilgrim.com/products/2-kojic-acid-serum",
+      "image": "https://cdn.shopify.com/s/files/1/0620/1629/1045/files/1.3_White_background_cartoon_1080x1080_78223a58-9bbb-4fc2-8976-216e0be9b987.jpg?v=1760604344",
+      "category": "serum",
+      "optional": false
+    },
+    {
+      "step": 4,
+      "product_id": "korean-aloe-kojic-acid-oil-free-brightening-moisturizer",
+      "reason": "Picked for your dullness.",
+      "how_to_use": "Apply a small amount evenly over face and neck after serum.",
+      "name": "Korean Aloe & Kojic Acid Oil-Free Brightening Moisturizer",
+      "price_inr": 404,
+      "url": "https://discoverpilgrim.com/products/korean-aloe-kojic-acid-oil-free-brightening-moisturizer",
+      "image": "https://cdn.shopify.com/s/files/1/0620/1629/1045/files/1.2WhitebackgroundWithTexture_21a728c9-e835-4442-8c1b-eb2736f861f3.jpg?v=1795681075",
+      "category": "moisturiser",
+      "optional": false
+    },
+    {
+      "step": 5,
+      "product_id": "white-lotus-day-cream-spf-50-pa-with-camellia-yugdugu",
+      "reason": "Picked for your dullness.",
+      "how_to_use": "Apply generously as the last morning step; reapply every 2–3 hours outdoors.",
+      "name": "Korean White Lotus Tinted Day Cream SPF 50",
+      "price_inr": 408,
+      "url": "https://discoverpilgrim.com/products/white-lotus-day-cream-spf-50-pa-with-camellia-yugdugu",
+      "image": "https://cdn.shopify.com/s/files/1/0620/1629/1045/files/1_5cb90ad1-b26b-46d7-8a40-0b40888835a9.jpg?v=1771922202",
+      "category": "sunscreen",
+      "optional": false
+    }
+  ],
+  "pm": [
+    {
+      "step": 1,
+      "product_id": "red-vine-face-wash-with-vitamin-c-aloe",
+      "reason": "Picked for your dullness.",
+      "how_to_use": "Massage onto damp face for 30–60 seconds, then rinse with water.",
+      "name": "Red Vine Youthful Glow Gel Face Wash with Vitamin C & Aloe",
+      "price_inr": 250,
+      "url": "https://discoverpilgrim.com/products/red-vine-face-wash-with-vitamin-c-aloe",
+      "image": "https://cdn.shopify.com/s/files/1/0620/1629/1045/files/1_d5c5fd35-3322-462c-9f2d-25e79ca17ed8.jpg?v=1773743727",
+      "category": "cleanser",
+      "optional": false
+    },
+    {
+      "step": 2,
+      "product_id": "white-lotus-natural-face-mist-toner-with-camellia-witch-hazel",
+      "reason": "Picked for your dullness.",
+      "how_to_use": "Spray or pat onto clean skin before serum.",
+      "name": "White Lotus Natural Face Mist & Toner with Camellia & Witch Hazel",
+      "price_inr": 189,
+      "url": "https://discoverpilgrim.com/products/white-lotus-natural-face-mist-toner-with-camellia-witch-hazel",
+      "image": "https://cdn.shopify.com/s/files/1/0620/1629/1045/files/1_1cd4d05b-d01f-429a-8413-901b35a88bdd.jpg?v=1769517494",
+      "category": "toner",
+      "optional": false
+    },
+    {
+      "step": 3,
+      "product_id": "squalane-glow-creme-serum",
+      "reason": "Picked for your dullness.",
+      "how_to_use": "Apply 2–3 drops to clean skin and gently pat in.",
+      "name": "Squalane Glow Crème Serum",
+      "price_inr": 375,
+      "url": "https://discoverpilgrim.com/products/squalane-glow-creme-serum",
+      "image": "https://cdn.shopify.com/s/files/1/0620/1629/1045/files/White-background-_1080x1080_f53cec56-2205-4126-89a6-f6b6e4988e9f.jpg?v=1750886266",
+      "category": "serum",
+      "optional": false
+    },
+    {
+      "step": 4,
+      "product_id": "red-vine-night-gel-creme-with-retinol-mulberry-vit-c",
+      "reason": "Picked for your dullness.",
+      "how_to_use": "Apply a small amount evenly over face and neck after serum.",
+      "name": "French Red Vine & Retinol Youthful Glow Night Gel Creme",
+      "price_inr": 431,
+      "url": "https://discoverpilgrim.com/products/red-vine-night-gel-creme-with-retinol-mulberry-vit-c",
+      "image": "https://cdn.shopify.com/s/files/1/0620/1629/1045/files/1_4e843425-9b60-45c3-aacf-04349e6c1653.jpg?v=1769668721",
+      "category": "moisturiser",
+      "optional": false
+    },
+    {
+      "step": 5,
+      "product_id": "24k-gold-facial-mask",
+      "reason": "Picked for your dullness.",
+      "how_to_use": "Once a week (optional): Apply to clean skin, leave on as directed on the pack, then rinse. Use 1–2 times a week.",
+      "name": "24K Gold Facial Mask - 50gm",
+      "price_inr": 399,
+      "url": "https://discoverpilgrim.com/products/24k-gold-facial-mask",
+      "image": "https://cdn.shopify.com/s/files/1/0620/1629/1045/files/24K_Gold_Facial_Mask_1080x1080_White-background.jpg?v=1750907134",
+      "category": "mask",
+      "optional": true
+    }
+  ],
+  "timeline": [
+    {
+      "week": 1,
+      "expectation": "Your skin is getting used to the new routine. Small changes in how it feels are normal.",
+      "tip": "Patch-test each new product on your jaw or inner arm first."
+    },
+    {
+      "week": 2,
+      "expectation": "Skin may start to feel softer and more comfortable after washing.",
+      "tip": "Stay consistent: same steps, morning and night."
+    },
+    {
+      "week": 4,
+      "expectation": "Some people notice a slightly more even, fresher look by now.",
+      "tip": "Keep using sunscreen every morning, even indoors."
+    },
+    {
+      "week": 8,
+      "expectation": "This is a fair point to judge how the routine suits you.",
+      "tip": "If something irritates or nothing changes, see a dermatologist."
+    }
+  ],
+  "summary": "A simple AM/PM routine for dullness, oiliness.",
+  "total_price_inr": 2806,
+  "budget_inr": null,
+  "within_budget": null,
+  "needs_dermatologist": false,
+  "source": "fallback",
+  "tier": "complete",
+  "tier_note": null,
+  "new_launch": {
+    "id": "24k-gold-serum",
+    "name": "24K Gold Serum - 20ml",
+    "category": "serum",
+    "price_inr": 488,
+    "url": "https://discoverpilgrim.com/products/24k-gold-serum",
+    "image": "https://cdn.shopify.com/s/files/1/0620/1629/1045/files/1_47cdcfd7-c1e1-4fd8-b2bd-e6781d2efc32.jpg?v=1766479301",
+    "key_ingredients": [
+      "24k gold"
     ],
-    "pm": [
-        {
-            "step": 1,
-            "product_id": "red-vine-face-wash-with-vitamin-c-aloe",
-            "reason": "Picked for your dullness.",
-            "how_to_use": "Massage onto damp face for 30\u201360 seconds, then rinse with water.",
-            "name": "Red Vine Youthful Glow Gel Face Wash with Vitamin C & Aloe",
-            "price_inr": 250,
-            "url": "https://discoverpilgrim.com/products/red-vine-face-wash-with-vitamin-c-aloe",
-            "image": "https://cdn.shopify.com/s/files/1/0620/1629/1045/files/1_d5c5fd35-3322-462c-9f2d-25e79ca17ed8.jpg?v=1773743727",
-            "category": "cleanser"
-        },
-        {
-            "step": 2,
-            "product_id": "2-kojic-acid-serum",
-            "reason": "Picked for your dullness.",
-            "how_to_use": "Apply 2\u20133 drops to clean skin and gently pat in.",
-            "name": "2% Kojic Acid Serum",
-            "price_inr": 350,
-            "url": "https://discoverpilgrim.com/products/2-kojic-acid-serum",
-            "image": "https://cdn.shopify.com/s/files/1/0620/1629/1045/files/1.3_White_background_cartoon_1080x1080_78223a58-9bbb-4fc2-8976-216e0be9b987.jpg?v=1760604344",
-            "category": "serum"
-        },
-        {
-            "step": 3,
-            "product_id": "korean-aloe-kojic-acid-oil-free-brightening-moisturizer",
-            "reason": "Picked for your dullness.",
-            "how_to_use": "Apply a small amount evenly over face and neck after serum.",
-            "name": "Korean Aloe & Kojic Acid Oil-Free Brightening Moisturizer",
-            "price_inr": 404,
-            "url": "https://discoverpilgrim.com/products/korean-aloe-kojic-acid-oil-free-brightening-moisturizer",
-            "image": "https://cdn.shopify.com/s/files/1/0620/1629/1045/files/1.2WhitebackgroundWithTexture_21a728c9-e835-4442-8c1b-eb2736f861f3.jpg?v=1795681075",
-            "category": "moisturiser"
-        }
-    ],
-    "timeline": [
-        {
-            "week": 1,
-            "expectation": "Your skin is getting used to the new routine. Small changes in how it feels are normal.",
-            "tip": "Patch-test each new product on your jaw or inner arm first."
-        },
-        {
-            "week": 2,
-            "expectation": "Skin may start to feel softer and more comfortable after washing.",
-            "tip": "Stay consistent: same steps, morning and night."
-        },
-        {
-            "week": 4,
-            "expectation": "Some people notice a slightly more even, fresher look by now.",
-            "tip": "Keep using sunscreen every morning, even indoors."
-        },
-        {
-            "week": 8,
-            "expectation": "This is a fair point to judge how the routine suits you.",
-            "tip": "If something irritates or nothing changes, see a dermatologist."
-        }
-    ],
-    "summary": "A simple AM/PM routine for dullness, oiliness.",
-    "total_price_inr": 1412,
-    "needs_dermatologist": false,
-    "source": "fallback"
+    "reason": "New from Pilgrim, picked for your dullness."
+  }
 }

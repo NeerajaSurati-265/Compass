@@ -38,19 +38,20 @@ export function Shelf({ steps, onOpen }: { steps: StepOut[]; onOpen: (s: StepOut
                       aria-label={`Step ${n + 1}, ${STEP_LABEL[s.category]}: ${s.name}. Tap for details.`}
                     >
                       <span className="relative">
-                        <span className="absolute -left-1 -top-1 z-10 grid size-6 place-items-center rounded-full bg-peach text-xs font-bold text-ink">
+                        <span className="absolute -left-1 -top-1 z-10 grid size-6 place-items-center rounded-full bg-accent text-xs font-bold text-on-accent">
                           {n + 1}
                         </span>
                         {s.image ? (
                           <img src={thumb(s.image)} alt="" loading="lazy" width={72} height={72}
-                            className="size-[68px] rounded-2xl bg-paper object-cover shadow-soft sm:size-20" />
+                            className="size-[68px] rounded-2xl bg-tile object-cover shadow-soft sm:size-20" />
                         ) : (
-                          <span className="grid size-[68px] place-items-center rounded-2xl bg-paper text-3xl shadow-soft sm:size-20">
+                          <span className="grid size-[68px] place-items-center rounded-2xl bg-tile text-3xl shadow-soft sm:size-20">
                             {STEP_EMOJI[s.category]}
                           </span>
                         )}
                       </span>
                       <span className="text-sm font-medium">{STEP_LABEL[s.category]}</span>
+                      {s.optional && <span className="text-xs font-semibold text-warm-ink">optional</span>}
                     </motion.button>
                   </li>
                 )
@@ -66,12 +67,15 @@ export function Shelf({ steps, onOpen }: { steps: StepOut[]; onOpen: (s: StepOut
         {steps.map((s, n) => (
           <li key={s.product_id + s.step}>
             <motion.button onClick={() => onOpen(s)} whileHover={{ x: 3 }} whileTap={{ scale: 0.98 }}
-              className="flex min-h-12 w-full items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-left hover:border-peach/50">
-              <span className="display w-8 shrink-0 text-xl text-peach">{String(n + 1).padStart(2, '0')}</span>
+              className="flex min-h-12 w-full items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-left hover:border-accent/50">
+              <span className="display w-8 shrink-0 text-xl text-accent-ink">{String(n + 1).padStart(2, '0')}</span>
               <span className="flex-1">
-                <span className="label-num block">{STEP_LABEL[s.category]}</span>
+                <span className="label-num block">
+                  {STEP_LABEL[s.category]}
+                  {s.optional && <span className="ml-2 rounded-full border border-line px-2 py-0.5 normal-case tracking-normal text-warm-ink">optional · weekly</span>}
+                </span>
                 <span className="block font-semibold leading-snug">{s.name}</span>
-                <span className="mt-0.5 block text-peach">{rupees(s.price_inr)}</span>
+                <span className="mt-0.5 block text-accent-ink">{rupees(s.price_inr)}</span>
               </span>
               <span className="shrink-0 text-muted" aria-hidden="true">→</span>
             </motion.button>

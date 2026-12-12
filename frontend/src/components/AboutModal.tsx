@@ -1,11 +1,12 @@
 import { Modal } from './Modal'
 
-export type TryTarget = 'quiz' | 'chat' | 'shelf' | 'timeline' | 'modes' | 'share' | 'tour'
+export type TryTarget = 'quiz' | 'chat' | 'shelf' | 'new' | 'timeline' | 'modes' | 'share' | 'tour'
 
 const FEATURES: { id: TryTarget; icon: string; name: string; line: string }[] = [
   { id: 'quiz', icon: '👆', name: 'Swipe quiz', line: 'Eight cards, swipe right if it’s you.' },
   { id: 'chat', icon: '💬', name: 'Ask your skin', line: 'Describe your skin in your own words (Hinglish too).' },
   { id: 'shelf', icon: '🧴', name: 'Routine shelf', line: 'AM/PM products drop in; tap one to see why it was picked.' },
+  { id: 'new', icon: '🆕', name: 'Try something new', line: 'One real new launch that suits your skin, as an optional extra.' },
   { id: 'timeline', icon: '📈', name: 'Glow-up timeline', line: 'Realistic expectations for weeks 1, 2, 4 and 8.' },
   { id: 'modes', icon: '☁️', name: 'Mood & weather', line: 'Humid, cold, travel or lazy day, or use your local weather.' },
   { id: 'share', icon: '✨', name: 'Share card', line: 'Download or share a card. No personal data.' },
@@ -37,7 +38,7 @@ export function AboutModal({ open, onClose, onTry }: { open: boolean; onClose: (
                   <span className="block font-semibold">{f.name}</span>
                   <span className="block text-sm text-muted">{f.line}</span>
                 </span>
-                <button onClick={() => onTry(f.id)} className="min-h-11 shrink-0 rounded-full border border-peach/60 px-3 text-sm font-semibold text-peach hover:bg-peach hover:text-ink">
+                <button onClick={() => onTry(f.id)} className="min-h-11 shrink-0 rounded-full border border-accent/60 px-3 text-sm font-semibold text-accent-ink hover:bg-accent hover:text-on-accent">
                   Try it
                 </button>
               </li>
@@ -51,7 +52,7 @@ export function AboutModal({ open, onClose, onTry }: { open: boolean; onClose: (
             {AI_STEPS.map((s, i) => (
               <li key={s} className="flex flex-col">
                 <span className="flex items-center gap-3 rounded-2xl border border-line px-4 py-3">
-                  <span className="display text-xl text-peach">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="display text-xl text-accent-ink">{String(i + 1).padStart(2, '0')}</span>
                   <span className="font-medium">{s}</span>
                 </span>
                 {i < AI_STEPS.length - 1 && <span className="ml-8 text-muted" aria-hidden="true">↓</span>}
@@ -70,7 +71,7 @@ export function AboutModal({ open, onClose, onTry }: { open: boolean; onClose: (
           <p className="display text-2xl">Neeraja Surati</p>
           <p className="mt-2 flex gap-4">
             <a href="https://github.com/NeerajaSurati-265" target="_blank" rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center text-peach underline-offset-4 hover:underline">GitHub ↗</a>
+              className="inline-flex min-h-11 items-center text-accent-ink underline-offset-4 hover:underline">GitHub ↗</a>
             {/* TODO: add LinkedIn URL, then make this a link like GitHub above. */}
             <span className="inline-flex min-h-11 items-center text-muted">LinkedIn (coming soon)</span>
           </p>

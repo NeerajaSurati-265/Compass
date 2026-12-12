@@ -7,7 +7,7 @@ import json
 
 from app.models import ALL_CONCERNS, ALL_SKIN_TYPES, Mode, Product, SkinProfile
 
-PROMPT_VERSION = "v4"
+PROMPT_VERSION = "v5"
 
 # ---------------------------------------------------------------- prompts
 
@@ -53,7 +53,11 @@ Hard rules:
 4. Respect each product's time_of_day. Never use retinol together with AHA/BHA acids in the same
    routine; if both would help, use one tonight and say "alternate nights" in how_to_use.
 5. If sensitivity is high: fewer, gentler products (cleanser, moisturiser, sunscreen, at most one mild serum).
-6. Keep it simple: usually 3-4 AM steps and 2-3 PM steps. Use the same cleanser and moisturiser AM and PM when it fits.
+6. Tier: follow the tier's target steps given with the profile. Aim to use roughly 60-100% of the budget,
+   but ONLY with products whose concerns and skin types match the shopper. Never pad with irrelevant
+   products: if nothing relevant is left, stop. A mask is a weekly, optional extra in PM.
+   Use the same cleanser and moisturiser AM and PM when it fits. Rules 5 and the mode rules
+   (fewer, gentler steps) always win over the tier.
 7. reason: ONE friendly sentence (max 20 words) that names the shopper's own concern, e.g.
    "Your T-zone gets oily, so this light gel moisturiser hydrates without heaviness."
 8. how_to_use: one short sentence based on the product's usage text.
@@ -106,7 +110,8 @@ def routine_system_prompt(mode: Mode) -> str:
     return ROUTINE_SYSTEM_PROMPT.format(mode_rules=MODE_RULES[mode])
 
 
-def routine_user_message(profile: SkinProfile, mode: Mode, candidates: list[Product]) -> str:
+def routine_user_message(profile: SkinProfile, mode: Mode, candidates: list[Product], tier: str = "complete") -> str:
+    from app.tiers import TARGETS   # imported here: tiers imports catalog, which this module must not depend on
     candidate_list = [
         {"id": p.id, "name": p.name, "category": p.category, "price_inr": p.price_inr,
          "key_ingredients": p.key_ingredients,
@@ -114,5 +119,6 @@ def routine_user_message(profile: SkinProfile, mode: Mode, candidates: list[Prod
         for p in candidates
     ]
     return (f"Mode: {mode}\n"
+            f"Tier: {tier}. Target steps: {TARGETS.get(tier, TARGETS['complete'])}\n"
             f"Shopper profile: {profile.model_dump_json(exclude={'needs_dermatologist'})}\n\n"
             f"Candidate products:\n{json.dumps(candidate_list, ensure_ascii=False)}")

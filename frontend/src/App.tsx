@@ -1,11 +1,13 @@
 import { MotionConfig } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { prefersReducedMotion } from './lib/motion'
 import { AboutModal, type TryTarget } from './components/AboutModal'
 import { Button } from './components/Button'
 import { Footer } from './components/Footer'
 import { GlowTimeline } from './components/GlowTimeline'
 import { Header } from './components/Header'
 import { HelpButton } from './components/HelpButton'
+import { NewLaunchWidget } from './components/NewLaunchWidget'
 import { LoadingLines, WakingNote } from './components/LoadingLines'
 import { Mascot } from './components/Mascot'
 import { ModeChips } from './components/ModeChips'
@@ -87,6 +89,7 @@ function Compass() {
   useEffect(() => onWakingChange(setWaking), [])
 
   const screen = tour?.screen ?? view
+  useDayNightTheme(screen === 'routine' && time === 'pm' ? 'dark' : 'light')
   useEffect(() => {
     if (tour) return
     if (pendingScroll.current) {
@@ -247,13 +250,13 @@ function Compass() {
               </div>
             )}
             {screen === 'routine' && shownRoutine && (
-              <Routine routine={shownRoutine} shelfKey={tour ? 'tour' : shelfKey} time={time} onTime={setTime}
+              <Routine routine={shownRoutine} shelfKey={tour ? 'tour' : shelfKey} time={time} onTime={setTime} showNewLaunch={tour ? true : mode !== 'lazy'}
                 celebrate={!tour}
                 busy={modeBusy && !tour ? <LoadingLines waking={waking} /> : undefined}
                 onEdit={() => setView('chat')} onRestart={restart} onOpenProduct={() => explorer.mark('product')}>
                 <GlowTimeline key={tour ? 'tour' : shelfKey} stops={shownRoutine.timeline} onUse={() => explorer.mark('timeline')} />
                 <ModeChips mode={tour ? 'default' : mode} busy={modeBusy} onChange={changeMode} />
-                {modeError && <p role="alert" className="rounded-2xl border border-peach bg-peach-soft px-4 py-3">{modeError}</p>}
+                {modeError && <p role="alert" className="rounded-2xl border border-accent bg-accent-soft px-4 py-3">{modeError}</p>}
                 <ShareCard routine={shownRoutine} concerns={tour ? DEMO_PROFILE.concerns : profile.concerns}
                   onShared={() => explorer.mark('share')} onToast={showToast} />
               </Routine>
@@ -262,10 +265,30 @@ function Compass() {
 
           <Footer />
           <HelpButton onTour={tourApi.start} onAbout={openAbout} forceShow={tourApi.active} />
+          <NewLaunchWidget products={products} hidden={tourApi.active || aboutOpen}
+            profile={profile.concerns.length ? profile : null} pick={routine?.new_launch} />
           <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} onTry={(t) => tryFeature(t, tourApi.start)} />
           <Toast message={toast} />
         </div>
       )}
     </TourProvider>
   )
+}
+
+/**
+ * Light by day, dark only for the night routine: one data-theme switch on <html> flips every colour token
+ * (see index.css). Colours cross-fade for ~500ms unless the visitor prefers reduced motion.
+ */
+function useDayNightTheme(theme: 'light' | 'dark') {
+  useEffect(() => {
+    const root = document.documentElement
+    if ((root.dataset.theme ?? 'light') === theme) return
+    const animate = !prefersReducedMotion()
+    if (animate) root.classList.add('theme-anim')
+    root.dataset.theme = theme
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0A0A0B' : '#FBF8F3')
+    if (!animate) return
+    const t = setTimeout(() => root.classList.remove('theme-anim'), 600)
+    return () => { clearTimeout(t); root.classList.remove('theme-anim') }
+  }, [theme])
 }

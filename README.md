@@ -24,7 +24,8 @@ Compass is a playful, AI-powered skincare routine finder, imagined as **an addit
 | 05 | **Mood / weather mode** | Humid, dry/cold, travel or lazy day (3 steps max). "Use my weather" reads your local weather from Open-Meteo and picks a mode. |
 | 06 | **Share card** | Download a PNG or share the link. It contains no personal data. |
 | 07 | **Guided tour + About** | A little compass mascot offers a spotlight tour, which works before you take the quiz because it uses a demo routine. The "?" button replays it, and About explains how the AI works. |
-| 08 | **Budget** | "How much do you want to spend on your routine?" A slider with presets (₹800 · ₹1,500 · ₹3,000 · No limit) on the last quiz card and under the chat. You can also write "budget 1000" in the chat. The routine page shows "Total ₹X of ₹Y budget". |
+| 08 | **Budget** | "How much do you want to spend on your routine?" A slider with presets (₹800 · ₹1,500 · ₹3,000 · No limit) on the last quiz card and under the chat. You can also write "budget 1000" in the chat. The budget shapes the routine: Essentials, Standard or Complete ("Complete routine · ₹2,640 of ₹3,000"). |
+| 09 | **Try something new ✨** | One real Pilgrim new launch that suits your skin, as an optional extra next to the routine (not in the total), plus a little "NEW" bottle in the corner listing every new launch. |
 | ✨ | **Easter eggs** | Tap the mascot 5 times. Try every feature to earn the Explorer badge. |
 
 ## Architecture
@@ -65,6 +66,15 @@ Compass is a playful, AI-powered skincare routine finder, imagined as **an addit
   4. drops serums
 - Cleanser, moisturiser and SPF are never dropped. The cheapest clash-free core set is ₹773. Below that, the response says `within_budget: false` and the summary says so kindly.
 - The rule-based fallback uses the same function, and the `/routine` cache key includes the budget.
+
+### Budget tiers
+- The budget also decides how full the routine is: **Essentials** (≤ ₹1,000: core + 1 serum if it fits), **Standard** (≤ ₹2,000: + an AM serum and a different PM serum) or **Complete** (+ toner, night cream, an eye step for dark circles/fine lines, an optional weekly mask).
+- The prompt names the tier; `backend/app/tiers.py` enforces it in code, topping up with the best-matching products from the pre-filtered catalog. Only products that match your concerns are ever added: if nothing relevant is left, Compass says you don't need to spend more.
+- Lazy days, high sensitivity and severe symptoms always win over the tier (fewer, gentler steps).
+
+### New launches
+- Which products are new comes only from the real catalog snapshot's tags (Pilgrim's "New Launch" badge and "just-launched"), set by `build_products.py`. There's no guessing.
+- `backend/app/new_launch.py` picks one in code (no extra AI call), checked against the routine for duplicates and ingredient clashes.
 
 ### Two-model split
 - **Extraction** (chat text → skin profile) is a small, structured task. It uses the fast model, which keeps cost and latency low.

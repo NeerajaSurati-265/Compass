@@ -17,6 +17,7 @@ export const TOUR_STEPS: TourStepDef[] = [
   { target: 'chips', screen: 'chat', title: 'Your skin profile', body: 'The AI turns your words into tags. Tap × on anything that isn\'t you.' },
   { target: 'ampm', screen: 'routine', title: 'Morning & night', body: 'Flip between your AM and PM routines.' },
   { target: 'product', screen: 'routine', title: 'Tap a product', body: 'See why it was picked for you, how to use it, and a link to Pilgrim.' },
+  { target: 'new-launch', screen: 'routine', title: 'Try something new', body: 'One new Pilgrim launch that suits your skin. An optional extra, never part of your total.' },
   { target: 'timeline', screen: 'routine', title: 'Glow-up timeline', body: 'Slide through weeks 1 → 8 for realistic expectations and a tip.' },
   { target: 'modes', screen: 'routine', title: 'Mood & weather', body: 'Humid, cold, travel or lazy day? Your routine adapts. Try "Use my weather".' },
   { target: 'share', screen: 'routine', title: 'Share card', body: 'Download a pretty card or share the link. No personal data in it.' },
@@ -149,7 +150,7 @@ function TourStep({ index, onNext, onBack, onSkip }: {
       {/* blocks clicks on the page while touring */}
       <div className="absolute inset-0" aria-hidden="true" />
       {rect ? (
-        <motion.div aria-hidden="true" className="pointer-events-none absolute rounded-2xl border-2 border-peach"
+        <motion.div aria-hidden="true" className="pointer-events-none absolute rounded-2xl border-2 border-accent"
           style={{ boxShadow: '0 0 0 9999px rgb(0 0 0 / 0.72)' }}
           animate={{ top: rect.top - PAD, left: rect.left - PAD, width: rect.width + PAD * 2, height: rect.height + PAD * 2 }}
           transition={{ type: 'spring', stiffness: 300, damping: 32 }} />
@@ -168,7 +169,7 @@ function TourStep({ index, onNext, onBack, onSkip }: {
           <div className="flex gap-2">
             <button onClick={onBack} disabled={index === 0}
               className="min-h-11 rounded-full border border-line px-4 font-semibold disabled:opacity-40">Back</button>
-            <button onClick={onNext} className="min-h-11 rounded-full bg-peach px-5 font-semibold text-ink">
+            <button onClick={onNext} className="min-h-11 rounded-full bg-accent px-5 font-semibold text-on-accent">
               {index + 1 === TOUR_STEPS.length ? 'Done ✨' : 'Next'}
             </button>
           </div>

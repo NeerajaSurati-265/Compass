@@ -1,26 +1,88 @@
 @import "tailwindcss";
 
-/* Compass design tokens: dark editorial theme (Tailwind v4 keeps theme config in CSS).
-   WCAG AA checked: paper on ink 17.3:1, muted on ink 7.5:1 (6.4:1 on raised),
-   peach on ink 9.8:1, ink on peach 9.8:1, sage on ink 10.2:1. */
+/* Compass design tokens. Light by day (default), dark only for the night routine:
+   App sets <html data-theme="dark"> when the routine shows PM, and every token below flips at once.
+   Tailwind v4 utilities read var(--color-*), so bg-ink / text-paper etc. follow the theme.
+   Names keep one meaning in both themes: ink = page background, paper = main text,
+   accent = filled buttons (aqua by day, peach at night), accent-ink = accent-coloured text.
+   WCAG AA (light): paper on cream 15.2:1, muted 5.3-6.1, accent-ink 5.5-6.3, warm-ink 5.1-5.9, sage-ink 4.9-5.6
+   on every light surface; on-accent text is 8.2:1 on aqua, 8.9:1 on peach, 9.2:1 on sage.
+   WCAG AA (dark): paper on ink 17.3:1, muted 6.4-7.5, peach 9.8, sage 10.2. */
 @theme {
-  --color-ink: #0A0A0B;         /* page background */
-  --color-surface: #131315;     /* cards */
-  --color-raised: #1C1C1F;      /* chips, inputs */
-  --color-line: #2A2A2E;        /* hairline borders */
-  --color-paper: #F4EFE9;       /* main text */
-  --color-muted: #A39E98;       /* secondary text */
-  --color-peach: #FF9F6E;       /* the one warm accent */
-  --color-peach-soft: #2A1B14;  /* accent-tinted surface */
-  --color-sage: #9CC4A4;        /* quiet secondary */
-  --color-wood: #6B4A33;
-  --color-wood-dark: #3D2A1D;
+  --color-ink: #FBF8F3;          /* page background (warm cream) */
+  --color-surface: #FFFFFF;      /* cards */
+  --color-raised: #F2EEE7;       /* chips, inputs */
+  --color-line: #E2DBD0;         /* hairline borders */
+  --color-paper: #1B2224;        /* main text */
+  --color-muted: #5C6366;        /* secondary text */
+  --color-accent: #3CC2BC;       /* filled accent: aqua by day */
+  --color-accent-ink: #0B6B67;   /* accent text: deep teal by day */
+  --color-accent-soft: #E3F4F2;  /* accent-tinted surface */
+  --color-warm-ink: #A8461B;     /* peach-family text by day */
+  --color-sage-ink: #3B7349;     /* quiet secondary text */
+
+  /* The same in both themes */
+  --color-on-accent: #10191A;    /* text on any filled accent, peach or sage */
+  --color-peach: #FF9F6E;        /* warm fill: stickers, ribbons, meter, confetti */
+  --color-sage: #9CC4A4;
+  --color-tile: #FFFFFF;         /* behind product photos */
+  --color-wood: #B98B64;
+  --color-wood-dark: #8A6243;
 
   --font-serif: "Fraunces Variable", ui-serif, Georgia, serif;
   --font-sans: "Inter Tight Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
+  --shadow-soft: 0 10px 30px -14px rgb(27 34 36 / 0.28);
+  --shadow-glow: 0 0 0 1px rgb(60 194 188 / 0.3), 0 16px 40px -18px rgb(11 107 103 / 0.45);
+  --shadow-photo: 0 16px 34px -16px rgb(27 34 36 / 0.4);
+}
+
+/* Theme-only values that aren't Tailwind colours. */
+:root {
+  --grain-opacity: 0.045;
+  --grain-blend: multiply;
+  --fx-snow: #7FA9B6;
+  --blob-a: rgb(60 194 188 / 0.18);
+  --blob-b: rgb(255 159 110 / 0.20);
+  --blob-c: rgb(156 196 164 / 0.20);
+  --scrim: rgb(251 248 243 / 0.92);
+  --scrim-edge: rgb(251 248 243 / 0.55);
+  color-scheme: light;
+}
+
+/* Night: today's dark editorial palette. */
+:root[data-theme="dark"] {
+  --color-ink: #0A0A0B;
+  --color-surface: #131315;
+  --color-raised: #1C1C1F;
+  --color-line: #2A2A2E;
+  --color-paper: #F4EFE9;
+  --color-muted: #A39E98;
+  --color-accent: #FF9F6E;
+  --color-accent-ink: #FF9F6E;
+  --color-accent-soft: #2A1B14;
+  --color-warm-ink: #FF9F6E;
+  --color-sage-ink: #9CC4A4;
+  --color-wood: #6B4A33;
+  --color-wood-dark: #3D2A1D;
   --shadow-soft: 0 10px 30px -12px rgb(0 0 0 / 0.7);
   --shadow-glow: 0 0 0 1px rgb(255 159 110 / 0.25), 0 18px 50px -18px rgb(255 159 110 / 0.35);
+  --shadow-photo: 0 18px 40px -14px rgb(0 0 0 / 0.9);
+  --grain-opacity: 0.07;
+  --grain-blend: normal;
+  --fx-snow: rgb(244 239 233 / 0.8);
+  --blob-a: rgb(255 159 110 / 0.16);
+  --blob-b: rgb(140 82 160 / 0.14);
+  --blob-c: rgb(156 196 164 / 0.12);
+  --scrim: rgb(10 10 11 / 0.94);
+  --scrim-edge: rgb(10 10 11 / 0.6);
+  color-scheme: dark;
+}
+
+/* Smooth day/night switch: App adds this class for ~600ms (skipped for reduced motion). */
+.theme-anim, .theme-anim *, .theme-anim *::before, .theme-anim *::after {
+  transition: background-color 500ms ease, border-color 500ms ease, color 500ms ease, fill 500ms ease,
+    stroke 500ms ease, box-shadow 500ms ease !important;
 }
 
 html { font-size: 16px; -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; scroll-padding-top: 5rem; }
@@ -29,9 +91,9 @@ body {
   line-height: 1.6;
   overflow-x: hidden;
 }
-:focus-visible { outline: 2px solid var(--color-peach); outline-offset: 3px; border-radius: 0.75rem; }
+:focus-visible { outline: 2px solid var(--color-accent-ink); outline-offset: 3px; border-radius: 0.75rem; }
 button { cursor: pointer; }
-::selection { background: var(--color-peach); color: var(--color-ink); }
+::selection { background: var(--color-accent); color: var(--color-on-accent); }
 
 @layer components {
   /* Large editorial heading; wrap one word in <em> for the italic accent. */
@@ -42,7 +104,7 @@ button { cursor: pointer; }
     line-height: 1.05;
     font-variation-settings: "opsz" 144;
   }
-  .display em { font-style: italic; color: var(--color-peach); font-weight: 350; }
+  .display em { font-style: italic; color: var(--color-accent-ink); font-weight: 350; }
   /* Small numbered label: "01 / 08" */
   .label-num {
     font-size: 0.8125rem;
@@ -57,7 +119,7 @@ button { cursor: pointer; }
 @keyframes glow { 0%, 100% { filter: drop-shadow(0 0 4px rgb(255 159 110 / 0.4)) } 50% { filter: drop-shadow(0 0 12px rgb(255 159 110 / 0.85)) } }
 @keyframes blink { 0%, 92%, 100% { transform: scaleY(1) } 95% { transform: scaleY(0.1) } }
 .animate-glow { animation: glow 2.4s ease-in-out infinite; }
-.sparkle { animation: sparkle 900ms ease-out forwards; color: var(--color-peach); }
+.sparkle { animation: sparkle 900ms ease-out forwards; color: var(--color-warm-ink); }
 .blink { animation: blink 4s infinite; transform-origin: center; transform-box: fill-box; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -73,7 +135,8 @@ body::after {
   inset: 0;
   z-index: 100;
   pointer-events: none;
-  opacity: 0.07;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -112,7 +175,18 @@ body::after {
 /* Outlined giant words that fill on scroll. */
 .outline-word { -webkit-text-stroke: 1.5px var(--color-muted); color: transparent; }
 
+/* NEW widget: a little wiggle + hop every ~4.5s (transform only). */
+@keyframes wiggle {
+  0%, 82%, 100% { transform: rotate(0) translateY(0) }
+  85% { transform: rotate(-12deg) translateY(-4px) }
+  88% { transform: rotate(10deg) translateY(-6px) }
+  91% { transform: rotate(-6deg) translateY(-2px) }
+  94% { transform: rotate(3deg) translateY(0) }
+}
+.wiggle { animation: wiggle 4.5s ease-in-out infinite; transform-origin: 50% 90%; }
+
 @media (prefers-reduced-motion: reduce) {
+  .wiggle,
   .blob, .marquee-track, .float, .bob, .weather-particle, .confetti-piece { animation: none !important; }
   .weather-particle, .confetti-piece { display: none; }
 }

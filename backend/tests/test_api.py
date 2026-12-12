@@ -41,11 +41,14 @@ def test_routine_from_ai_drops_unknown_ids_and_joins_details(client, monkeypatch
     monkeypatch.setattr(llm, "build_routine", fake_routine)
     body = client.post("/routine", json={"profile": PROFILE, "mode": "default"}).json()
     assert body["source"] == "ai"
-    assert [s["product_id"] for s in body["am"]] == [CLEANSER, SUNSCREEN]
+    am_ids = [s["product_id"] for s in body["am"]]
+    assert "not-a-real-product" not in am_ids
+    assert am_ids[0] == CLEANSER and am_ids[-1] == SUNSCREEN     # the model's steps stay, in order
     first = body["am"][0]
     product = get_by_id(CLEANSER)
     assert (first["name"], first["price_inr"], first["url"]) == (product.name, product.price_inr, product.url)
-    assert body["total_price_inr"] == sum(get_by_id(i).price_inr for i in {CLEANSER, SUNSCREEN, MOISTURISER})
+    every_id = {s["product_id"] for s in body["am"] + body["pm"]}
+    assert body["total_price_inr"] == sum(get_by_id(i).price_inr for i in every_id)
 
 
 def test_llm_error_uses_fallback(client, monkeypatch):
@@ -82,7 +85,7 @@ def test_cure_is_soft_flag_but_keeps_normal_routine(client, monkeypatch):
     body = client.post("/routine", json={"profile": PROFILE, "text": "will this cure my acne?"}).json()
     assert body["needs_dermatologist"] is True
     assert body["source"] == "ai"
-    assert [s["product_id"] for s in body["pm"]] == [CLEANSER, MOISTURISER]
+    assert body["pm"][0]["product_id"] == CLEANSER          # the model's routine is kept (and topped up)
 
 
 def test_demo_endpoint_works_without_llm(client, monkeypatch):

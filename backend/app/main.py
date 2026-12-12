@@ -15,11 +15,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app import llm
-from app.budget import fit_budget, is_within_budget, unique_total
+from app.budget import is_within_budget, unique_total
 from app.catalog import get_by_id, load_products, prefilter
 from app.fallback import DEMO_PROFILE, fallback_routine, gentle_routine
 from app.guardrails import check_symptoms, clean_routine, is_empty
-from app.models import (ExtractRequest, ExtractResponse, Product, Routine, RoutineOut,
+from app.new_launch import pick_new_launch
+from app.tiers import finish_routine, pick_tier, tier_note
+from app.models import (ExtractRequest, ExtractResponse, Mode, Product, Routine, RoutineOut,
                         RoutineRequest, SkinProfile, StepOut)
 
 load_dotenv()
@@ -114,19 +116,25 @@ def merge_profiles(quiz: SkinProfile | None, chat: SkinProfile) -> SkinProfile:
     )
 
 
-def to_output(routine: Routine, needs_dermatologist: bool, source: str, budget_inr: int | None = None) -> RoutineOut:
-    """Join product details (name, price, url, image) from products.json into every step."""
+def to_output(routine: Routine, profile: SkinProfile, mode: Mode, needs_dermatologist: bool, source: str,
+              severe: bool = False) -> RoutineOut:
+    """Join product details (name, price, url, image) from products.json into every step,
+    and add the tier, its note and the 'Try something new' pick (none of which cost an AI call)."""
     def join(steps):
         out = []
         for s in steps:
             p = get_by_id(s.product_id)
             out.append(StepOut(**s.model_dump(), name=p.name, price_inr=p.price_inr,
-                               url=p.url, image=p.image, category=p.category))
+                               url=p.url, image=p.image, category=p.category, optional=p.category == "mask"))
         return out
+    budget = profile.budget_inr
     return RoutineOut(am=join(routine.am), pm=join(routine.pm), timeline=routine.timeline,
                       summary=routine.summary, total_price_inr=unique_total(routine),
-                      budget_inr=budget_inr, within_budget=is_within_budget(routine, budget_inr),
-                      needs_dermatologist=needs_dermatologist, source=source)
+                      budget_inr=budget, within_budget=is_within_budget(routine, budget),
+                      needs_dermatologist=needs_dermatologist, source=source,
+                      tier="gentle" if severe else pick_tier(profile, mode),
+                      tier_note=None if severe else tier_note(routine, profile, mode),
+                      new_launch=pick_new_launch(routine, profile, mode, severe))
 
 
 def json_with_source(model, source: str, reason: str = "-") -> JSONResponse:
@@ -171,7 +179,7 @@ def routine(body: RoutineRequest):
 
     # Severe symptoms: no AI, only a gentle basic routine and the dermatologist notice.
     if symptoms == "severe":
-        result = to_output(gentle_routine(profile), True, "fallback", profile.budget_inr)
+        result = to_output(gentle_routine(profile), profile, body.mode, True, "fallback", severe=True)
         return json_with_source(result, "fallback", "severe_symptoms")
 
     # The cached value is the checked routine, not the response, so needs_dermatologist
@@ -179,20 +187,22 @@ def routine(body: RoutineRequest):
     key = (profile.model_dump_json(exclude={"needs_dermatologist"}), body.mode)
     cached = cache_get(key)
     if cached:
-        return json_with_source(to_output(cached, needs_derm, "ai", profile.budget_inr), "ai", "cache")
+        return json_with_source(to_output(cached, profile, body.mode, needs_derm, "ai"), "ai", "cache")
 
     try:
-        built = llm.build_routine(profile, body.mode, prefilter(profile, body.mode))
-        cleaned = fit_budget(clean_routine(built, body.mode), profile)
-        if is_empty(cleaned):
+        built = llm.build_routine(profile, body.mode, prefilter(profile, body.mode), pick_tier(profile, body.mode))
+        # Nothing usable from the model (e.g. only unknown ids) means the model failed: use the
+        # fallback, don't let the tier top-up quietly build the whole routine and call it "ai".
+        if is_empty(clean_routine(built, body.mode)):
             raise llm.LLMError("routine empty after guardrails", reason="invalid")
+        cleaned = finish_routine(built, profile, body.mode)   # guardrails -> tier top-up -> budget
         cache_put(key, cleaned)
-        result, reason = to_output(cleaned, needs_derm, "ai", profile.budget_inr), "-"
+        result, reason = to_output(cleaned, profile, body.mode, needs_derm, "ai"), "-"
     except llm.LLMError as error:
         log.warning("routine failed (reason=%s), using fallback: %s", error.reason,
                     type(error.__cause__ or error).__name__)
-        backup = clean_routine(fallback_routine(profile, body.mode), body.mode)
-        result = to_output(backup, needs_derm, "fallback", profile.budget_inr)
+        backup = fallback_routine(profile, body.mode)   # already through finish_routine
+        result = to_output(backup, profile, body.mode, needs_derm, "fallback")
         reason = error.reason
     return json_with_source(result, result.source, reason)
 
@@ -200,5 +210,5 @@ def routine(body: RoutineRequest):
 @app.get("/routine/demo", response_model=RoutineOut)
 def routine_demo():
     """Fixed demo routine for the guided tour. No LLM call, so it is instant and free."""
-    result = to_output(fallback_routine(DEMO_PROFILE), False, "fallback")
+    result = to_output(fallback_routine(DEMO_PROFILE), DEMO_PROFILE, "default", False, "fallback")
     return json_with_source(result, "fallback", "demo")

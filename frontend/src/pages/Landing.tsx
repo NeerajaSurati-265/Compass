@@ -26,10 +26,10 @@ const FAQ = [
 
 // Playful die-cut stickers scattered over the hero. Desktop shows all, phones the first two.
 const STICKERS = [
-  { text: 'Sunscreen skipper', cls: 'left-[3%] top-[3%] md:left-[30%] md:top-[14%] -rotate-6 bg-peach text-ink' },
-  { text: 'Night owl skin 🦉', cls: 'right-[1%] top-[21%] md:right-[27%] md:top-[12%] rotate-3 bg-sage text-ink' },
-  { text: 'Humid Mumbai ☁️', cls: 'hidden md:block right-[29%] top-[88%] rotate-6 bg-paper text-ink' },
-  { text: 'Exam-week glow ✨', cls: 'hidden md:block left-[29%] top-[90%] -rotate-3 bg-paper text-ink' },
+  { text: 'Sunscreen skipper', cls: 'left-[3%] top-[3%] md:left-[30%] md:top-[14%] -rotate-6 bg-peach text-on-accent' },
+  { text: 'Night owl skin 🦉', cls: 'right-[1%] top-[21%] md:right-[27%] md:top-[12%] rotate-3 bg-sage text-on-accent' },
+  { text: 'Humid Mumbai ☁️', cls: 'hidden md:block right-[29%] top-[88%] rotate-6 bg-tile text-on-accent' },
+  { text: 'Exam-week glow ✨', cls: 'hidden md:block left-[29%] top-[90%] -rotate-3 bg-tile text-on-accent' },
 ]
 
 export function Landing({ onQuiz, onChat, onTry, mascot, products, collage }: {
@@ -53,13 +53,13 @@ export function Landing({ onQuiz, onChat, onTry, mascot, products, collage }: {
         {STICKERS.map((s) => (
           <motion.span key={s.text} drag dragSnapToOrigin dragElastic={0.5} whileDrag={{ scale: 1.1 }} aria-hidden="true"
             className={`absolute z-20 cursor-grab touch-none rounded-full px-3 py-1.5 text-sm font-semibold
-              shadow-[0_0_0_3px_var(--color-ink),0_10px_24px_-10px_rgb(0_0_0/0.9)] active:cursor-grabbing ${s.cls}`}>
+              ring-1 ring-on-accent/10 shadow-[0_0_0_3px_var(--color-ink),var(--shadow-photo)] active:cursor-grabbing ${s.cls}`}>
             {s.text}
           </motion.span>
         ))}
 
         <div className="relative z-10 mx-auto flex w-full max-w-xl flex-col items-center gap-5 rounded-[2.5rem] px-2 py-6 text-center
-          [background:radial-gradient(ellipse_at_center,rgb(10_10_11/0.94)_45%,rgb(10_10_11/0.6)_70%,transparent_85%)]">
+          [background:radial-gradient(ellipse_at_center,var(--scrim)_45%,var(--scrim-edge)_70%,transparent_85%)]">
           <BigCompass target={startRef} pointAtTarget={pointAtStart} />
           <p className="label-num">A skincare routine finder · concept for Pilgrim</p>
           <h1 className="display text-[clamp(2.6rem,11vw,5.5rem)]">
@@ -94,7 +94,7 @@ export function Landing({ onQuiz, onChat, onTry, mascot, products, collage }: {
         <ol className="mt-6 flex flex-col lg:mt-0">
           {HOW.map((s, i) => (
             <Reveal as="li" key={s.title} delay={i * 0.05} className="grid grid-cols-[3.5rem_1fr] gap-2 border-b border-line py-4">
-                <span className="display text-3xl text-peach">{String(i + 1).padStart(2, '0')}</span>
+                <span className="display text-3xl text-accent-ink">{String(i + 1).padStart(2, '0')}</span>
                 <span>
                   <span className="block text-lg font-semibold">{s.title}</span>
                   <span className="block text-muted">{s.line}</span>
@@ -130,7 +130,7 @@ export function Landing({ onQuiz, onChat, onTry, mascot, products, collage }: {
               <details className="group border-b border-line py-2">
                 <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">
                   {f.q}
-                  <span className="text-2xl text-peach transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+                  <span className="text-2xl text-accent-ink transition-transform group-open:rotate-45" aria-hidden="true">+</span>
                 </summary>
                 <p className="pb-4 text-muted">{f.a}</p>
               </details>

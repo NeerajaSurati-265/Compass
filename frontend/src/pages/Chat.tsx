@@ -73,9 +73,9 @@ export function Chat({ quizProfile, profile, text, onProfile, onText, onBuild, o
           onChange={(e) => onText(e.target.value)}
           placeholder="e.g. my skin looks dull after exams and my T-zone gets oily by lunch, budget 1000. Hinglish bhi chalega! 😊"
           className="w-full resize-none rounded-2xl border border-line bg-raised p-3 text-base text-paper placeholder:text-muted
-            focus:border-peach focus:outline-none" />
+            focus:border-accent focus:outline-none" />
         <div className="mt-2 flex items-center justify-between gap-3">
-          <span className={`text-sm ${text.length > MAX - 50 ? 'text-peach font-bold' : 'text-muted'}`}>
+          <span className={`text-sm ${text.length > MAX - 50 ? 'text-accent-ink font-bold' : 'text-muted'}`}>
             {text.length}/{MAX}
           </span>
           <Button variant="secondary" onClick={read} disabled={!dirty || busy}>
@@ -92,7 +92,7 @@ export function Chat({ quizProfile, profile, text, onProfile, onText, onBuild, o
 
       <div className="flex flex-col gap-5 lg:sticky lg:top-24 lg:self-start lg:pt-20">
 
-      {error && <p role="alert" className="rounded-2xl border border-peach bg-peach-soft px-4 py-3 font-semibold">{error}</p>}
+      {error && <p role="alert" className="rounded-2xl border border-accent bg-accent-soft px-4 py-3 font-semibold">{error}</p>}
       {note && <p className="text-sm text-muted">{note}</p>}
       {profile.needs_dermatologist && <DermNotice />}
 

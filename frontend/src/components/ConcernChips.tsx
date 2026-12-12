@@ -12,12 +12,12 @@ export function ConcernChips({ profile, onChange }: {
   const removeConcern = (c: Concern) => onChange({ ...profile, concerns: profile.concerns.filter((x) => x !== c) })
   const chips: { key: string; label: string; tone: string; remove: () => void }[] = [
     ...(profile.skin_type ? [{
-      key: 'type', label: SKIN_TYPE_LABELS[profile.skin_type], tone: 'border-sage/50 text-sage',
+      key: 'type', label: SKIN_TYPE_LABELS[profile.skin_type], tone: 'border-sage/50 text-sage-ink',
       remove: () => onChange({ ...profile, skin_type: null }),
     }] : []),
-    ...profile.concerns.map((c) => ({ key: c, label: CONCERN_LABELS[c], tone: 'border-peach/50 text-paper', remove: () => removeConcern(c) })),
+    ...profile.concerns.map((c) => ({ key: c, label: CONCERN_LABELS[c], tone: 'border-accent/50 text-paper', remove: () => removeConcern(c) })),
     ...(profile.budget_inr != null ? [{
-      key: 'budget', label: `≤ ${rupees(profile.budget_inr)}`, tone: 'border-peach text-peach',
+      key: 'budget', label: `≤ ${rupees(profile.budget_inr)}`, tone: 'border-accent text-accent-ink',
       remove: () => onChange({ ...profile, budget_inr: null }),   // removing it = no limit
     }] : []),
     ...(profile.sensitivity !== 'low' ? [{

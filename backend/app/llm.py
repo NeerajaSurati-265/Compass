@@ -31,5 +31,5 @@ def extract_profile(text: str, quiz_profile: SkinProfile | None) -> SkinProfile:
     return provider().extract_profile(text, quiz_profile)
 
 
-def build_routine(profile: SkinProfile, mode: Mode, candidates: list[Product]) -> Routine:
-    return provider().build_routine(profile, mode, candidates)
+def build_routine(profile: SkinProfile, mode: Mode, candidates: list[Product], tier: str = "complete") -> Routine:
+    return provider().build_routine(profile, mode, candidates, tier)

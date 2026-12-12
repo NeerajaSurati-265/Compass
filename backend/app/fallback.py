@@ -3,8 +3,7 @@
 No AI here, just simple rules, so the demo never breaks.
 """
 
-from app.budget import fit_budget
-from app.catalog import best_in_category, fits_skin_type, is_acid, is_retinoid, load_products, prefilter
+from app.catalog import best_in_category, fits_skin_type, load_products, prefilter
 from app.models import Mode, Routine, RoutineStep, SkinProfile, TimelineStop
 
 FALLBACK_TIMELINE = [
@@ -41,36 +40,25 @@ def make_steps(products, profile) -> list[RoutineStep]:
 
 
 def fallback_routine(profile: SkinProfile, mode: Mode = "default") -> Routine:
-    """Best concern match per category, cheapest as tie-break.
-
-    AM: cleanser -> serum -> moisturiser -> sunscreen.  PM: cleanser -> serum -> moisturiser.
-    Lazy day: AM cleanser -> moisturiser -> sunscreen (no serum); PM keeps its serum.
-    Travel day: no serums at all (fewest products).
-    A budget is applied last with budget.fit_budget, exactly like for AI routines.
+    """The best-matching core set (cleanser, moisturiser, sunscreen; same cleanser and moisturiser
+    AM and PM), then the same tier and budget rules as an AI routine (tiers.finish_routine):
+    serums, toner, eye, night cream and a weekly mask are added only when the tier allows and they
+    match the shopper's concerns.
     """
+    from app.tiers import finish_routine   # imported here: tiers imports this module
+
     candidates = prefilter(profile, mode)
     cleanser = best_in_category(candidates, "cleanser", profile, mode)
     moisturiser = best_in_category(candidates, "moisturiser", profile, mode)
     sunscreen = best_in_category(candidates, "sunscreen", profile, mode)
-
-    am_serums = [p for p in candidates if p.category == "serum" and "am" in p.time_of_day
-                 and not (is_acid(p) or is_retinoid(p))]
-    pm_serums = [p for p in candidates if p.category == "serum" and "pm" in p.time_of_day]
-    am_serum = best_in_category(am_serums, "serum", profile, mode)
-    pm_serum = best_in_category(pm_serums, "serum", profile, mode)
-
-    if mode in ("lazy", "travel"):
-        am_serum = None
-    if mode == "travel":
-        pm_serum = None
-    am = [p for p in (cleanser, am_serum, moisturiser, sunscreen) if p]
-    pm = [p for p in (cleanser, pm_serum, moisturiser) if p]
+    am = [p for p in (cleanser, moisturiser, sunscreen) if p]
+    pm = [p for p in (cleanser, moisturiser) if p]
 
     concerns = ", ".join(CONCERN_WORDS[c] for c in profile.concerns[:2]) or "everyday care"
     routine = Routine(am=make_steps(am, profile), pm=make_steps(pm, profile),
                       timeline=list(FALLBACK_TIMELINE),
                       summary=f"A simple AM/PM routine for {concerns}.")
-    return fit_budget(routine, profile)   # same budget rules as the AI routine
+    return finish_routine(routine, profile, mode)
 
 
 # For the gentle routine: ingredients that can sting irritated skin, and words that mean "mild".

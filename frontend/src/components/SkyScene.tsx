@@ -3,8 +3,8 @@ import { useMemo } from 'react'
 import { seeded } from '../lib/motion'
 
 /**
- * Full-screen background for the routine page: a sunrise for AM and a starry night for PM.
- * Kept dark where text sits (the top), so contrast stays AA; cards sit on solid surfaces anyway.
+ * Full-screen background for the routine page: a light dawn for AM and a starry night for PM
+ * (the page itself switches to the dark theme at night). Cards sit on solid surfaces, so contrast stays AA.
  */
 export function SkyScene({ time }: { time: 'am' | 'pm' }) {
   return (
@@ -12,23 +12,23 @@ export function SkyScene({ time }: { time: 'am' | 'pm' }) {
       <AnimatePresence initial={false}>
         <motion.div key={time} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
           exit={{ opacity: 0 }} transition={{ duration: 0.9 }}>
-          {time === 'am' ? <Sunrise /> : <Night />}
+          {time === 'am' ? <Dawn /> : <Night />}
         </motion.div>
       </AnimatePresence>
     </div>
   )
 }
 
-function Sunrise() {
+function Dawn() {
   return (
     <div className="absolute inset-0"
       style={{
         background:
-          'radial-gradient(120% 55% at 50% 108%, rgb(255 159 110 / 0.30), transparent 60%),' +
-          'linear-gradient(180deg, #0A0A0B 0%, #160E17 40%, #2A1420 72%, #3A1A1E 100%)',
+          'radial-gradient(120% 50% at 50% 110%, rgb(255 159 110 / 0.32), transparent 62%),' +
+          'linear-gradient(180deg, #FBF8F3 0%, #EEF7F5 45%, #E4F2F0 70%, #FCE9DD 100%)',
       }}>
-      <div className="absolute bottom-[-12vh] left-1/2 size-[46vh] -translate-x-1/2 rounded-full"
-        style={{ background: 'radial-gradient(circle, rgb(255 159 110 / 0.35), transparent 65%)' }} />
+      <div className="absolute bottom-[-14vh] left-1/2 size-[44vh] -translate-x-1/2 rounded-full"
+        style={{ background: 'radial-gradient(circle, rgb(255 190 150 / 0.55), rgb(255 159 110 / 0.18) 45%, transparent 68%)' }} />
     </div>
   )
 }

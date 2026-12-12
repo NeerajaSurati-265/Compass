@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { seeded } from '../lib/motion'
 
-const COLORS = ['#FF9F6E', '#F4EFE9', '#9CC4A4', '#FFD2BA', '#C9A7E0']
+const COLORS = ['#FF9F6E', '#3CC2BC', '#9CC4A4', '#FFD2BA', '#C9A7E0']
 
 /** A one-off confetti shower when a routine lands. Removes itself; hidden for reduced motion. */
 export function Confetti({ seed = 1 }: { seed?: number }) {

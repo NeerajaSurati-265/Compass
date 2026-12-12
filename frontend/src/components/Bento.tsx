@@ -44,14 +44,14 @@ function Card({ n, title, line, onClick, className = '', children }: {
     <motion.button ref={ref} onClick={onClick} data-play={inView}
       whileHover={{ y: -4 }} whileTap={{ scale: 0.98 }}
       className={`group relative flex min-h-44 flex-col justify-between overflow-hidden rounded-3xl border border-line bg-surface p-4 text-left
-        transition-colors hover:border-peach/60 ${className}`}>
+        transition-colors hover:border-accent/60 ${className}`}>
       <div className="flex flex-1 items-center justify-center py-2" aria-hidden="true">{children}</div>
       <div>
         <div className="flex items-baseline justify-between gap-2">
           <p className="font-semibold">{title}</p>
           <span className="label-num">{String(n).padStart(2, '0')}</span>
         </div>
-        <p className="text-sm text-muted">{line} <span className="text-peach transition-transform group-hover:translate-x-1">→</span></p>
+        <p className="text-sm text-muted">{line} <span className="text-accent-ink transition-transform group-hover:translate-x-1">→</span></p>
       </div>
     </motion.button>
   )
@@ -76,8 +76,8 @@ function ChatPreview() {
       <div className="overflow-hidden whitespace-nowrap rounded-xl bg-raised px-2 py-1.5"
         style={{ animation: 'type-demo 3s steps(22) infinite alternate' }}>mera T-zone oily hai…</div>
       <div className="flex flex-wrap gap-1">
-        <span className="rounded-full border border-peach/60 px-2 py-0.5">oiliness</span>
-        <span className="rounded-full border border-sage/60 px-2 py-0.5 text-sage">combo</span>
+        <span className="rounded-full border border-accent/60 px-2 py-0.5">oiliness</span>
+        <span className="rounded-full border border-sage/60 px-2 py-0.5 text-sage-ink">combo</span>
       </div>
     </div>
   )
@@ -98,7 +98,7 @@ function ShelfPreview({ images }: { images: (string | undefined)[] }) {
     <div className="w-full max-w-sm">
       <div className="flex justify-around px-2">
         {images.map((src, i) => (
-          <div key={i} className="size-12 overflow-hidden rounded-xl bg-paper lg:size-16"
+          <div key={i} className="size-12 overflow-hidden rounded-xl bg-tile lg:size-16"
             style={{ animation: `drop-demo 4s ${i * 0.25}s ease-out infinite both` }}>
             {src && <img src={src} alt="" loading="lazy" className="size-full object-cover" />}
           </div>
@@ -113,7 +113,7 @@ function TimelinePreview() {
   return (
     <div className="w-full px-1">
       <div className="relative h-2 rounded-full bg-raised">
-        <span className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-peach"
+        <span className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent"
           style={{ animation: 'tick-demo 6s steps(1) infinite' }} />
       </div>
       <div className="mt-2 flex justify-between text-xs text-muted"><span>1</span><span>2</span><span>4</span><span>8</span></div>

@@ -22,6 +22,8 @@ export interface Product {
   usage: string
   url: string
   image: string
+  /** A new launch, from the catalog snapshot's tags. Optional: older backends don't send it. */
+  is_new?: boolean
 }
 
 export interface SkinProfile {
@@ -54,6 +56,23 @@ export interface StepOut extends RoutineStep {
   url: string
   image: string
   category: Category
+  /** A weekly extra (the mask): nice to have, not a daily step. */
+  optional?: boolean
+}
+
+/** How full the routine is, from the budget. gentle = the severe-symptom routine. */
+export type Tier = 'essentials' | 'standard' | 'complete' | 'gentle'
+
+/** 'Try something new': one new launch picked in code. NOT part of the routine or its total. */
+export interface NewLaunch {
+  id: string
+  name: string
+  category: Category
+  price_inr: number
+  url: string
+  image: string
+  key_ingredients: string[]
+  reason: string
 }
 
 export interface RoutineOut {
@@ -66,6 +85,9 @@ export interface RoutineOut {
   within_budget?: boolean | null   // null when there is no budget
   needs_dermatologist: boolean
   source: Source
+  tier?: Tier | null               // optional: older backends don't send these three
+  tier_note?: string | null
+  new_launch?: NewLaunch | null
 }
 
 export interface ExtractResponse {

@@ -32,7 +32,7 @@ export function MoodEffects({ mode }: { mode: Mode }) {
           animation: `${mode === 'dry_cold' ? 'fall-spin' : 'fall'} ${p.dur}s ${-p.delay}s linear infinite` } as CSSProperties
         return mode === 'humid'
           ? <span key={p.i} className="weather-particle absolute -top-8 opacity-60" style={style}>💧</span>
-          : <span key={p.i} className="weather-particle absolute -top-8 text-paper/80" style={style}>❄</span>
+          : <span key={p.i} className="weather-particle absolute -top-8 text-[color:var(--fx-snow)]" style={style}>❄</span>
       })}
     </div>
   )
@@ -47,7 +47,7 @@ export function SleepyMascot() {
         <path d="M19 31 Q23 34 27 31 M37 31 Q41 34 45 31" fill="none" stroke="#F4EFE9" strokeWidth="2.2" strokeLinecap="round" />
         <path d="M28 41 Q32 43 36 41" fill="none" stroke="#F4EFE9" strokeWidth="2" strokeLinecap="round" />
       </svg>
-      <span className="relative h-8 w-8 font-serif text-peach" aria-hidden="true">
+      <span className="relative h-8 w-8 font-serif text-accent-ink" aria-hidden="true">
         {[0, 1, 2].map((i) => (
           <span key={i} className="weather-particle absolute bottom-0 left-0 italic"
             style={{ animation: `zzz 2.4s ${i * 0.8}s ease-out infinite`, fontSize: `${0.8 + i * 0.2}rem` }}>z</span>

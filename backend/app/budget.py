@@ -67,15 +67,18 @@ def _cheaper_option(routine: Routine, old: Product, profile: SkinProfile) -> Pro
     """Cheapest product of the same category that fits the skin and the AM/PM slots it's used in.
 
     An acid or retinol product is only allowed if nothing else in that routine is one
-    (keeps the clash rules intact), and never for high sensitivity.
+    (keeps the clash rules intact), and never for high sensitivity. Anything but a core step must
+    still match one of the shopper's concerns: a cheaper swap never brings in an irrelevant product.
     """
     times = _times_used(routine, old.id)
+    in_use = {s.product_id for s in routine.am + routine.pm}   # never two serums turning into the same one
     strong_ok = profile.sensitivity != "high" and not _other_strong(routine, old.id, times)
     options = [
         p for p in load_products()
-        if p.category == old.category and p.price_inr < old.price_inr
+        if p.category == old.category and p.price_inr < old.price_inr and p.id not in in_use
         and fits_skin_type(p, profile) and times <= set(p.time_of_day)
         and (strong_ok or not _is_strong(p))
+        and (old.category in CORE_CATEGORIES or not profile.concerns or concern_overlap(p, profile) > 0)
     ]
     options.sort(key=lambda p: (p.price_inr, -concern_overlap(p, profile)))
     return options[0] if options else None

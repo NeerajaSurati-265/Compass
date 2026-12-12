@@ -30,11 +30,11 @@ export function SwipeCard({ card, label, onAnswer }: { card: QuizCard; label: st
       aria-live="polite"
     >
       <motion.span style={{ opacity: yesOpacity }}
-        className="absolute left-4 top-4 rotate-[-10deg] rounded-xl border-2 border-sage px-3 py-1 text-sm font-bold tracking-widest text-sage">
+        className="absolute left-4 top-4 rotate-[-10deg] rounded-xl border-2 border-sage px-3 py-1 text-sm font-bold tracking-widest text-sage-ink">
         THAT'S ME
       </motion.span>
       <motion.span style={{ opacity: noOpacity }}
-        className="absolute right-4 top-4 rotate-[10deg] rounded-xl border-2 border-peach px-3 py-1 text-sm font-bold tracking-widest text-peach">
+        className="absolute right-4 top-4 rotate-[10deg] rounded-xl border-2 border-accent px-3 py-1 text-sm font-bold tracking-widest text-accent-ink">
         NOT ME
       </motion.span>
       <span className="label-num absolute bottom-5">{label}</span>

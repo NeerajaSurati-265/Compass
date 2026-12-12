@@ -32,12 +32,12 @@ export function Header({ items, explorer, onHome }: { items: MenuItem[]; explore
           <AnimatePresence>
             {explorer && (
               <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} title="Explorer: you tried every feature"
-                className="rounded-full border border-peach px-2 py-1 text-xs font-semibold text-peach">🧭 Explorer</motion.span>
+                className="rounded-full border border-accent px-2 py-1 text-xs font-semibold text-accent-ink">🧭 Explorer</motion.span>
             )}
           </AnimatePresence>
           <div className="relative" ref={menuRef}>
             <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu"
-              className="min-h-11 rounded-full border border-line px-4 text-sm font-semibold hover:border-peach/60">
+              className="min-h-11 rounded-full border border-line px-4 text-sm font-semibold hover:border-accent/60">
               Menu
             </button>
             <AnimatePresence>

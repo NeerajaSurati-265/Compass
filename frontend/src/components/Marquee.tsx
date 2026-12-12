@@ -15,7 +15,7 @@ export function Marquee({ products }: { products: Product[] }) {
 
   return (
     <div className="relative overflow-hidden py-8" aria-hidden="true">
-      <Ribbon words={rowA} className="-rotate-3 bg-peach text-ink" speed="55s" />
+      <Ribbon words={rowA} className="-rotate-3 bg-peach text-on-accent" speed="55s" />
       <Ribbon words={rowB} className="marquee-reverse -mt-3 rotate-2 border-y border-line bg-surface text-paper" speed="48s" />
     </div>
   )

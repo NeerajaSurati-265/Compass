@@ -18,11 +18,11 @@ export function GlowTimeline({ stops, onUse }: { stops: TimelineStop[]; onUse?: 
       <input id="week-slider" type="range" min={0} max={WEEKS.length - 1} step={1} value={i}
         onChange={(e) => { setI(Number(e.target.value)); onUse?.() }}
         aria-valuetext={`Week ${WEEKS[i]}`}
-        className="mt-5 h-11 w-full cursor-pointer accent-[var(--color-peach)]" />
+        className="mt-5 h-11 w-full cursor-pointer accent-[var(--color-accent-ink)]" />
       <div className="flex justify-between text-sm" aria-hidden="true">
         {WEEKS.map((w, n) => (
           <button key={w} tabIndex={-1} onClick={() => { setI(n); onUse?.() }}
-            className={`min-h-11 min-w-11 ${n === i ? 'font-semibold text-peach' : 'text-muted'}`}>
+            className={`min-h-11 min-w-11 ${n === i ? 'font-semibold text-accent-ink' : 'text-muted'}`}>
             Wk {w}
           </button>
         ))}
@@ -36,7 +36,7 @@ export function GlowTimeline({ stops, onUse }: { stops: TimelineStop[]; onUse?: 
               <>
                 <p className="text-lg">{stop.expectation}</p>
                 <p className="mt-3 rounded-2xl bg-raised px-4 py-3 text-muted">
-                  <span className="font-semibold text-sage">Tip · </span>{stop.tip}
+                  <span className="font-semibold text-sage-ink">Tip · </span>{stop.tip}
                 </p>
               </>
             ) : (

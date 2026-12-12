@@ -97,8 +97,20 @@ Models (set in `.env`):
 - Quiz: a final card "How much do you want to spend on your routine?" with a slider (₹500–₹5,000, step 100) and presets ₹800 · ₹1,500 · ₹3,000 · "No limit". (₹800 because the cheapest clash-free core set, cleanser + moisturiser + SPF, is ₹773.)
 - Chat: the same budget control under the chat box; "budget 1000" written in the chat is also picked up by extraction.
 - The budget shows as a removable chip with the concern chips (removing it = no limit).
-- Routine page: a "Total ₹X of ₹Y budget" meter (peach fill, sage tick if within budget, a gentle note if not). The share card shows the total.
+- Routine page: "Complete routine · ₹2,640 of ₹3,000" above a peach meter ("Total ₹X of ₹Y budget", sage tick if within budget, a gentle note if not). The share card shows the total.
 - Core steps (cleanser, moisturiser, sunscreen) are never dropped for budget. If even the cheapest core set is over, Compass keeps it and says so kindly.
+- **Tiers: the budget shapes the routine, not just caps it** (`backend/app/tiers.py`):
+  - **Essentials** (≤ ₹1,000): cleanser, moisturiser, SPF, + 1 serum if a relevant one fits.
+  - **Standard** (₹1,001–2,000): + an AM serum and a different PM treatment serum.
+  - **Complete** (> ₹2,000 or no limit): + toner, AM/PM serums for different concerns, a night cream if one fits, an eye product only for dark_circles/fine_lines, and a weekly mask marked "optional".
+  - Aim to use ~60–100% of the budget, but only with products that match the user's concerns and skin type; never pad. If nothing relevant is left: "you don't need to spend more".
+  - Lazy/travel days and high sensitivity cap at Essentials; the severe-symptom routine is "gentle" and never shaped. Clash rules and budget fitting always hold.
+
+### 9. Try something new ✨ (new launches)
+- New launches come from REAL data only: `scripts/build_products.py` sets `is_new` from the snapshot tags `tag__new_New Launch` (Pilgrim's "New Launch" badge) and `just-launched`. Not used: `new-launch` (on 52% of products, a sale/collection tag) and `pilgrim-newbies` (includes long-standing products). There is no published/created date in the snapshot. 5 products are new.
+- `backend/app/new_launch.py` picks one in code (no extra AI call): matches the concerns and skin type, isn't in the routine, keeps the clash rules with the routine, no acids/retinoids for high sensitivity, none on lazy days or for severe symptoms. `null` when nothing fits.
+- It's an optional extra, NOT part of the routine or the budget total ("+₹X"). UI: a "Try something new ✨" card under the shelf (NEW sticker, image, name, reason, price, "View on Pilgrim ↗"), "Trying next: ..." on the share card, a tour stop and an About row.
+- **NEW corner widget** (bottom-left, opposite "?"): a small wiggling bottle (52px on phones) that opens a mini card of all new launches, sorted by the user's concerns once known (the routine's pick first). It hides while scrolling down, during the tour, and whenever it would cover a button, link, tab or the footer; × hides it for the session; static for reduced motion; only shown if new launches exist.
 
 ### Explicitly out of scope
 Ingredient detective, user accounts, login, payments, cart, a database, analytics.
@@ -133,6 +145,7 @@ Landing (hook: "Find your skin's compass in 60 seconds")
   - If sensitivity is high, keep it to fewer, gentler products.
   - "Lazy day" mode means at most 3 steps per routine.
   - Budget: the combined price of all UNIQUE products across AM+PM must stay within `budget_inr` (how much the shopper wants to spend on the routine, one-time). Reuse the same cleanser/moisturiser AM and PM; if too tight, pick the cheapest sensible set and say so in the summary. Candidates include `price_inr`.
+  - Tier: the user message names the tier and its target steps (`tiers.TARGETS`). Use ~60–100% of the budget, only with relevant products; never pad.
   - Each reason must reference the user's own concern, in one friendly sentence.
   - No medical claims or guaranteed results.
 
@@ -142,7 +155,8 @@ Landing (hook: "Find your skin's compass in 60 seconds")
 - If the chat mentions severe symptoms (bleeding, infection, sudden severe rash, etc.), show the dermatologist notice prominently and still give only a gentle basic routine.
 - Request timeouts (about 20s) and simple in-memory rate limiting per IP.
 - Allow CORS for the frontend origin only.
-- Budget (`backend/app/budget.py`): `prefilter` drops any single product above the budget; after the routine is cleaned, `fit_budget` computes the unique-product total in code and, until it fits: drops mask → eye → toner, shares one cleanser/moisturiser across AM/PM, swaps serums then core products for cheaper same-category ones (no new acid/retinol clash, none for high sensitivity), then drops serums. The fallback routine uses the same function. The gentle (severe-symptom) routine is not swapped but reports `within_budget` honestly. The `/routine` cache key includes the budget.
+- Budget (`backend/app/budget.py`): `prefilter` drops any single product above the budget; after the routine is cleaned, `fit_budget` computes the unique-product total in code and, until it fits: drops mask → eye → toner, shares one cleanser/moisturiser across AM/PM, swaps serums then core products for cheaper same-category ones (no new acid/retinol clash, none for high sensitivity), then drops serums. The fallback routine uses the same function. The gentle (severe-symptom) routine is not swapped but reports `within_budget` honestly. The `/routine` cache key includes the budget. Non-core swaps must still match a concern and never turn two serums into the same one.
+- Tiers (`backend/app/tiers.py`): every routine (AI or fallback) goes `clean_routine` → `shape_to_tier` (drop categories the tier doesn't use, top up empty slots with the best relevant, clash-free product, preferring ones that fit the budget) → `fit_budget` → `clean_routine`. If the model's own answer is empty after the guardrails, that's still a model failure (fallback), not something the top-up hides.
 
 ## Data models (Pydantic)
 ```python
@@ -183,6 +197,10 @@ class RoutineOut(BaseModel):          # API response: Routine + product details 
     within_budget: bool | None        # None when there is no budget
     needs_dermatologist: bool
     source: Literal["ai", "fallback"]
+    tier: Literal["essentials", "standard", "complete", "gentle"] | None
+    tier_note: str | None             # e.g. "you don't need to spend more"
+    new_launch: NewLaunchOut | None   # product details + reason; not in the routine or its total
+# StepOut also has optional: bool (the weekly mask); Product has is_new: bool
 ```
 
 ## Running tests
@@ -202,7 +220,8 @@ I fill this in by hand from Pilgrim's website (about 20–30 products across cle
   "time_of_day": ["am", "pm"],
   "usage": "short how-to",
   "url": "https://... real product page",
-  "image": "optional image URL from the product page"
+  "image": "optional image URL from the product page",
+  "is_new": false
 }
 ```
 Until the real catalog is filled in, use clearly fake placeholder entries named `PLACEHOLDER – ...`, and never present them as real products.
@@ -245,18 +264,34 @@ compass/
 ```
 
 ## Design direction
-(Updated Dec 13: dark editorial theme, then a fuller, more playful pass. Inspired by sites like ashishtewari.in and jackiezhang.co.za; copy nothing.)
-- **Dark editorial theme only.** No theme toggle.
-  - Background near-black `#0A0A0B`; surfaces `#131315` / `#1C1C1F` with hairline borders
-  - Text off-white `#F4EFE9`, muted `#A39E98`
-  - One warm accent: peach/orange `#FF9F6E` (dark text on it); sage `#9CC4A4` only as a quiet secondary
-  - All pairs checked for WCAG AA. Text always sits on a solid surface or behind a dark scrim, never directly on photos or effects. Tokens live in `frontend/src/index.css` under `@theme` (Tailwind v4 has no `tailwind.config`)
+(Updated Dec 13: light by day, dark only for the night routine. A fuller, playful pass inspired by sites like ashishtewari.in and jackiezhang.co.za; copy nothing.)
+- **Light by default, dark at night.**
+  - Landing, quiz, chat, About and the AM routine are light.
+  - When the routine's AM/PM toggle switches to PM, the whole page cross-fades to the dark theme (night sky, stars) in about 500ms. It switches back on AM, and instantly with reduced motion.
+  - How it works: one `data-theme="dark"` attribute on `<html>` (set in `App.tsx`, `useDayNightTheme`) overrides the colour variables in `frontend/src/index.css`. Tailwind v4 keeps its theme tokens in `@theme`; there is no `tailwind.config`.
+- **Palette:** original, and in harmony with Pilgrim's clean white and aqua site. It uses no Pilgrim logo, fonts or assets.
+  - Token names keep one meaning in both themes: `ink` = page background, `paper` = main text, `accent` = filled buttons, `accent-ink` = accent-coloured text, `on-accent` = text on any fill.
+  - Day:
+    - Backgrounds and text: cream `#FBF8F3`, white cards, raised `#F2EEE7`, lines `#E2DBD0`, text `#1B2224`, muted `#5C6366`.
+    - Accents: aqua `#3CC2BC` fill, deep teal `#0B6B67` text, peach `#FF9F6E` as the warm secondary (stickers, ribbon, budget meter, confetti), warm text `#A8461B`, sage text `#3B7349`.
+  - Night: the dark editorial palette. Backgrounds `#0A0A0B` / `#131315` / `#1C1C1F`, text `#F4EFE9`, muted `#A39E98`, peach accent `#FF9F6E`, sage `#9CC4A4`.
+  - **Contrast (WCAG AA), checked in both themes with a token script plus axe on the rendered pages:**
+    - Day: text 15.2:1, muted ≥ 5.3, teal ≥ 5.5, warm ≥ 5.1, sage ≥ 4.9.
+    - On fills: `on-accent` `#10191A` is 8.2:1 on aqua, 8.9:1 on peach, 9.2:1 on sage.
+    - Night: text 17.3:1, muted ≥ 6.4.
+  - Text always sits on a solid surface or behind a scrim, never directly on photos or effects.
+- Effects in both themes:
+  - Grain, blobs, snowflakes, shadows and the hero scrim read theme variables (`--grain-opacity`, `--blob-a/b/c`, `--fx-snow`, `--shadow-photo`, `--scrim`).
+  - Product photos sit on white tiles.
+  - The mascot and the big compass are dark "objects" in both themes.
+  - The share card follows the current theme.
+- The Compass wordmark, mascot and the "independent concept prototype" footer (a bordered pill) stay prominent.
 - **Type:** a refined serif for headings (Fraunces) with one italic accent word ("Find your skin's *compass* in 60 seconds"), a clean sans for body (Inter Tight). Self-hosted, 16px+ body. Prices use the sans (Fraunces' 1 looks like an l).
 - **Landing** (full-bleed, fills 375px and 1440px):
   - Hero fills the first screen: real product photos from `GET /products` float around the headline (mixed sizes and tilts, slow drift, parallax on mouse and on device tilt where no permission prompt is needed, draggable, tap for the name; 12 on phones, 16 on desktop in the side columns). A big compass whose needle follows the cursor (scroll on touch) and swings to the Start button on hover/focus. Draggable die-cut stickers ("Sunscreen skipper", "Night owl skin", "Humid Mumbai", "Exam-week glow").
   - Two tilted marquee ribbons of ingredients and concerns from the catalog, scrolling in opposite directions (pause on hover).
   - Numbered "How it works" (01–04), a **bento grid** of features with tiny live previews (each opens its feature), giant outlined words (GLOW, ROUTINE, COMPASS) that fill with peach on scroll, and a short FAQ.
-- **Routine page:** a sunrise sky (AM) or a starry night (PM) behind everything, crossfading on toggle. Mood effects: humid → droplets, dry/cold → snowflakes, travel → plane/suitcase stickers, lazy → a sleepy mascot with "zzz". Confetti when a routine lands. Two columns on desktop.
+- **Routine page:** a light dawn sky (AM) or a starry night (PM, with the page in the dark theme) behind everything, crossfading on toggle. Mood effects: humid → droplets, dry/cold → snowflakes, travel → plane/suitcase stickers, lazy → a sleepy mascot with "zzz". Confetti when a routine lands. Two columns on desktop.
 - **Juicy quiz:** ✨ (right) / 🙅 (left) bursts, `navigator.vibrate(15)` where supported, a budget card last.
 - **Sticker chips:** concern chips look like tilted die-cut stickers you can drag a little (they snap back).
 - **Texture:** a subtle film-grain overlay and soft drifting colour blobs so black never looks flat.

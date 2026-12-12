@@ -134,14 +134,14 @@ def extract_profile(text: str, quiz_profile: SkinProfile | None) -> SkinProfile:
         raise _to_llm_error(error) from error
 
 
-def build_routine(profile: SkinProfile, mode: Mode, candidates: list[Product]) -> Routine:
+def build_routine(profile: SkinProfile, mode: Mode, candidates: list[Product], tier: str = "complete") -> Routine:
     """Call 2: profile + mode + candidate products -> Routine."""
     try:
         response = get_client().messages.create(
             model=model_smart(),
             max_tokens=4000,
             system=routine_system_prompt(mode),
-            messages=[{"role": "user", "content": routine_user_message(profile, mode, candidates)}],
+            messages=[{"role": "user", "content": routine_user_message(profile, mode, candidates, tier)}],
             tools=[routine_tool([p.id for p in candidates])],
             # Sonnet 5.5 rejects a forced tool_choice (400), so we use "auto" + strict
             # schema + "always answer in the build_routine format" in the prompt.

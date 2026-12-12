@@ -84,7 +84,7 @@ export function Collage({ items, boundsRef }: { items: CollageItem[]; boundsRef:
   const slots = wide ? DESKTOP_SLOTS : PHONE_SLOTS
   const shown = items.slice(0, slots.length)
   return (
-    <div className="absolute inset-0" aria-label="Pilgrim products">
+    <div className="absolute inset-0" aria-label="Pilgrim products" data-widget-ok>
       {shown.map((item, i) => (
         <Photo key={item.image + i} item={item} slot={slots[i]} index={i} sx={sx} sy={sy} boundsRef={boundsRef} />
       ))}
@@ -118,7 +118,7 @@ function Photo({ item, slot, index, sx, sy, boundsRef }: {
         aria-label={item.name} style={{ rotate: slot.tilt }}>
         <span className="float block" style={drift}>
           <img src={thumb(item.image, 240)} alt="" width={size} height={size} loading="lazy" decoding="async" draggable={false}
-            className="rounded-2xl bg-paper object-cover shadow-[0_18px_40px_-14px_rgb(0_0_0/0.9)] ring-1 ring-white/10"
+            className="rounded-2xl bg-tile object-cover shadow-[var(--shadow-photo)] ring-1 ring-line"
             style={{ width: size, height: size }} />
         </span>
         <AnimatePresence>

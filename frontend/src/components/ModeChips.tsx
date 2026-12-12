@@ -40,13 +40,13 @@ export function ModeChips({ mode, busy, onChange }: { mode: Mode; busy: boolean;
             <motion.button key={c.mode} whileHover={{ y: -2 }} whileTap={{ scale: 0.95 }} disabled={busy}
               aria-pressed={active} onClick={() => onChange(active ? 'default' : c.mode)}
               className={`min-h-11 rounded-full border px-4 py-2 font-medium transition-colors disabled:opacity-50 ${
-                active ? 'border-peach bg-peach text-ink' : 'border-line bg-raised text-paper hover:border-peach/60'}`}>
+                active ? 'border-accent bg-accent text-on-accent' : 'border-line bg-raised text-paper hover:border-accent/60'}`}>
               <span aria-hidden="true">{c.icon}</span> {c.label}
             </motion.button>
           )
         })}
         <motion.button whileHover={{ y: -2 }} whileTap={{ scale: 0.95 }} onClick={useWeather} disabled={busy || locating}
-          className="min-h-11 rounded-full border border-dashed border-sage/60 px-4 py-2 font-medium text-sage disabled:opacity-50">
+          className="min-h-11 rounded-full border border-dashed border-sage/60 px-4 py-2 font-medium text-sage-ink disabled:opacity-50">
           📍 {locating ? 'Checking the sky…' : 'Use my weather'}
         </motion.button>
       </div>

@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
+import { useHideOnScroll } from '../lib/useHideOnScroll'
 
 /**
  * Floating "?" in the corner: replay the tour or open About.
@@ -8,25 +9,11 @@ import { useEffect, useRef, useState } from 'react'
  */
 export function HelpButton({ onTour, onAbout, forceShow }: { onTour: () => void; onAbout: () => void; forceShow?: boolean }) {
   const [open, setOpen] = useState(false)
-  const [hidden, setHidden] = useState(false)
-  const lastY = useRef(0)
-
-  useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY
-      const nearBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 140
-      if (y < 80 || nearBottom) setHidden(false)
-      else if (y > lastY.current + 6) setHidden(true)
-      else if (y < lastY.current - 6) setHidden(false)
-      lastY.current = y
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+  const hidden = useHideOnScroll()
 
   const show = forceShow || open || !hidden
   return (
-    <motion.div className="fixed z-50" animate={{ y: show ? 0 : 120, opacity: show ? 1 : 0 }}
+    <motion.div data-floating className="fixed z-50" animate={{ y: show ? 0 : 120, opacity: show ? 1 : 0 }}
       transition={{ type: 'spring', stiffness: 300, damping: 30 }}
       style={{ right: 'max(1rem, env(safe-area-inset-right))', bottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
       <AnimatePresence>
@@ -40,7 +27,7 @@ export function HelpButton({ onTour, onAbout, forceShow }: { onTour: () => void;
       </AnimatePresence>
       <motion.button data-tour="help" onClick={() => setOpen((o) => !o)} aria-label="Help" aria-expanded={open}
         tabIndex={show ? 0 : -1} whileHover={{ y: -3 }} whileTap={{ scale: 0.92 }}
-        className="grid size-14 place-items-center rounded-full bg-peach font-serif text-2xl text-ink shadow-glow">
+        className="grid size-14 place-items-center rounded-full bg-accent font-serif text-2xl text-on-accent shadow-glow">
         ?
       </motion.button>
     </motion.div>

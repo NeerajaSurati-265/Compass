@@ -65,11 +65,13 @@ def test_normal_budget_fits(client, monkeypatch):
     assert body["source"] == "ai"
 
 
-def test_no_budget_changes_nothing(client, monkeypatch):
+def test_no_budget_swaps_nothing(client, monkeypatch):
+    """No budget = Complete tier: nothing is swapped for price. The morning is kept as the model built it
+    (PM may gain a night cream or a weekly mask, or lose an eye step the shopper's concerns don't need)."""
     monkeypatch.setattr(llm, "build_routine", pricey_routine)
     body = client.post("/routine", json={"profile": BASE, "mode": "default"}).json()
     assert body["budget_inr"] is None and body["within_budget"] is None
-    assert body["total_price_inr"] == unique_total(pricey_routine())   # nothing swapped or dropped
+    assert [s["product_id"] for s in body["am"]] == [s.product_id for s in pricey_routine().am]
 
 
 def test_impossible_budget_keeps_cheapest_core_and_says_so(client, monkeypatch):
