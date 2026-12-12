@@ -9,9 +9,9 @@ Compass is a playful, AI-powered skincare routine finder, imagined as **an addit
 > Not medical advice. Patch-test new products. See a dermatologist for persistent or severe skin issues.
 
 <!-- Screenshots: replace the placeholders below -->
-| Landing | Swipe quiz | Routine shelf | Share card |
-|---|---|---|---|
-| ![Landing](docs/screenshots/landing.png) | ![Quiz](docs/screenshots/quiz.png) | ![Shelf](docs/screenshots/shelf.png) | ![Share card](docs/screenshots/share.png) |
+| Hero | Bento | Routine AM | Routine PM | Budget card |
+|---|---|---|---|---|
+| ![Hero](docs/screenshots/hero.png) | ![Bento](docs/screenshots/bento.png) | ![AM](docs/screenshots/routine-am.png) | ![PM](docs/screenshots/routine-pm.png) | ![Budget](docs/screenshots/budget.png) |
 
 ## Feature tour
 
@@ -24,6 +24,7 @@ Compass is a playful, AI-powered skincare routine finder, imagined as **an addit
 | 05 | **Mood / weather mode** | Humid, dry/cold, travel or lazy day (3 steps max). "Use my weather" reads your local weather from Open-Meteo and picks a mode. |
 | 06 | **Share card** | Download a PNG or share the link. It contains no personal data. |
 | 07 | **Guided tour + About** | A little compass mascot offers a spotlight tour, which works before you take the quiz because it uses a demo routine. The "?" button replays it, and About explains how the AI works. |
+| 08 | **Budget** | "How much do you want to spend on your routine?" A slider with presets (₹800 · ₹1,500 · ₹3,000 · No limit) on the last quiz card and under the chat. You can also write "budget 1000" in the chat. The routine page shows "Total ₹X of ₹Y budget". |
 | ✨ | **Easter eggs** | Tap the mascot 5 times. Try every feature to earn the Explorer badge. |
 
 ## Architecture
@@ -53,6 +54,17 @@ Compass is a playful, AI-powered skincare routine finder, imagined as **an addit
      • claude: by design, Claude Haiku extracts and Sonnet builds ◄─┘
      The prompts, tool schemas, guardrails and fallback are the same for both.
 ```
+
+### Budget
+- The budget is a **one-time cost for the products** in the routine. A product used in AM and PM counts once.
+- `prefilter` drops any single product priced above the budget. The routine prompt asks the model to keep the unique-product total within it, reusing the same cleanser and moisturiser.
+- `backend/app/budget.py` then checks the total **in code**. Until the routine fits, it:
+  1. drops mask → eye → toner
+  2. shares one cleanser and one moisturiser across AM and PM
+  3. swaps serums, then core products, for cheaper same-category ones, never creating an acid/retinol clash
+  4. drops serums
+- Cleanser, moisturiser and SPF are never dropped. The cheapest clash-free core set is ₹773. Below that, the response says `within_budget: false` and the summary says so kindly.
+- The rule-based fallback uses the same function, and the `/routine` cache key includes the budget.
 
 ### Two-model split
 - **Extraction** (chat text → skin profile) is a small, structured task. It uses the fast model, which keeps cost and latency low.

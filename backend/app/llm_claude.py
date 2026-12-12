@@ -27,8 +27,9 @@ EXTRACT_TOOL = {
             "concerns": {"type": "array", "items": {"type": "string", "enum": list(ALL_CONCERNS)}},
             "sensitivity": {"type": "string", "enum": ["low", "medium", "high"]},
             "notes": {"type": "string"},
+            "budget_inr": {"type": ["integer", "null"]},
         },
-        "required": ["skin_type", "concerns", "sensitivity", "notes"],
+        "required": ["skin_type", "concerns", "sensitivity", "notes", "budget_inr"],
         "additionalProperties": False,
     },
 }

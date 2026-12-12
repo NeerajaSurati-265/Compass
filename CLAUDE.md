@@ -92,6 +92,14 @@ Models (set in `.env`):
   - The disclaimer and the not-medical-advice note
 - **Easter eggs** (small and optional, to reward exploring): e.g. tapping the mascot 5 times makes it spin and say "You found me! ✨". An "Explorer" badge appears after the user has tried every feature (tracked in state).
 
+### 8. Budget ("How much do you want to spend on your routine?")
+- The budget is a **one-time cost for the products** in the routine (not a monthly spend). A product used in AM and PM counts once.
+- Quiz: a final card "How much do you want to spend on your routine?" with a slider (₹500–₹5,000, step 100) and presets ₹800 · ₹1,500 · ₹3,000 · "No limit". (₹800 because the cheapest clash-free core set, cleanser + moisturiser + SPF, is ₹773.)
+- Chat: the same budget control under the chat box; "budget 1000" written in the chat is also picked up by extraction.
+- The budget shows as a removable chip with the concern chips (removing it = no limit).
+- Routine page: a "Total ₹X of ₹Y budget" meter (peach fill, sage tick if within budget, a gentle note if not). The share card shows the total.
+- Core steps (cleanser, moisturiser, sunscreen) are never dropped for budget. If even the cheapest core set is over, Compass keeps it and says so kindly.
+
 ### Explicitly out of scope
 Ingredient detective, user accounts, login, payments, cart, a database, analytics.
 
@@ -124,6 +132,7 @@ Landing (hook: "Find your skin's compass in 60 seconds")
   - Avoid known clashes in the same routine (e.g. retinol + AHA/BHA at the same time; suggest alternate nights instead).
   - If sensitivity is high, keep it to fewer, gentler products.
   - "Lazy day" mode means at most 3 steps per routine.
+  - Budget: the combined price of all UNIQUE products across AM+PM must stay within `budget_inr` (how much the shopper wants to spend on the routine, one-time). Reuse the same cleanser/moisturiser AM and PM; if too tight, pick the cheapest sensible set and say so in the summary. Candidates include `price_inr`.
   - Each reason must reference the user's own concern, in one friendly sentence.
   - No medical claims or guaranteed results.
 
@@ -133,6 +142,7 @@ Landing (hook: "Find your skin's compass in 60 seconds")
 - If the chat mentions severe symptoms (bleeding, infection, sudden severe rash, etc.), show the dermatologist notice prominently and still give only a gentle basic routine.
 - Request timeouts (about 20s) and simple in-memory rate limiting per IP.
 - Allow CORS for the frontend origin only.
+- Budget (`backend/app/budget.py`): `prefilter` drops any single product above the budget; after the routine is cleaned, `fit_budget` computes the unique-product total in code and, until it fits: drops mask → eye → toner, shares one cleanser/moisturiser across AM/PM, swaps serums then core products for cheaper same-category ones (no new acid/retinol clash, none for high sensitivity), then drops serums. The fallback routine uses the same function. The gentle (severe-symptom) routine is not swapped but reports `within_budget` honestly. The `/routine` cache key includes the budget.
 
 ## Data models (Pydantic)
 ```python
@@ -146,6 +156,8 @@ class SkinProfile(BaseModel):
     concerns: list[Concern]
     sensitivity: Literal["low", "medium", "high"] = "low"
     notes: str | None = None          # short summary from chat
+    needs_dermatologist: bool = False # set by code (symptom check), never by the model
+    budget_inr: int | None = None     # how much to spend on the routine (one-time), clamped 300–10,000; None = no limit
 
 class RoutineStep(BaseModel):
     step: int
@@ -163,6 +175,14 @@ class Routine(BaseModel):
     pm: list[RoutineStep]
     timeline: list[TimelineStop]
     summary: str                      # one line for the share card
+
+class RoutineOut(BaseModel):          # API response: Routine + product details joined in
+    am: list[StepOut]; pm: list[StepOut]; timeline: list[TimelineStop]; summary: str
+    total_price_inr: int              # unique products, counted once
+    budget_inr: int | None            # echoed back
+    within_budget: bool | None        # None when there is no budget
+    needs_dermatologist: bool
+    source: Literal["ai", "fallback"]
 ```
 
 ## Running tests
@@ -193,7 +213,8 @@ Until the real catalog is filled in, use clearly fake placeholder entries named 
 | GET | `/health` | – | `{status: "ok"}` (used to warm Render before the demo) |
 | GET | `/products` | – | catalog |
 | POST | `/profile/extract` | `{text, quiz_profile?}` | `SkinProfile` |
-| POST | `/routine` | `{profile, mode}` | `Routine` (with product details joined in) |
+| POST | `/routine` | `{profile, mode, text?}` | `RoutineOut` (product details joined in, `total_price_inr`, `budget_inr`, `within_budget`) |
+| GET | `/routine/demo` | – | fixed fallback routine for the guided tour (no LLM) |
 
 ## Folder structure
 ```
@@ -224,19 +245,25 @@ compass/
 ```
 
 ## Design direction
-(Updated Dec 13: replaces the earlier light "beauty counter" direction.)
-- **Dark editorial theme only.** No theme toggle. Style inspired by (not copied from) ashishtewari.in.
+(Updated Dec 13: dark editorial theme, then a fuller, more playful pass. Inspired by sites like ashishtewari.in and jackiezhang.co.za; copy nothing.)
+- **Dark editorial theme only.** No theme toggle.
   - Background near-black `#0A0A0B`; surfaces `#131315` / `#1C1C1F` with hairline borders
   - Text off-white `#F4EFE9`, muted `#A39E98`
   - One warm accent: peach/orange `#FF9F6E` (dark text on it); sage `#9CC4A4` only as a quiet secondary
-  - All pairs checked for WCAG AA. Tokens live in `frontend/src/index.css` under `@theme` (Tailwind v4 has no `tailwind.config`)
-- **Type:** a refined serif for headings (Fraunces) with one italic accent word ("Find your skin's *compass* in 60 seconds"), a clean sans for body (Inter Tight). Self-hosted, 16px+ body.
-- **Landing is a scrolling page:** hero with the two path buttons → numbered "How it works" (01 Swipe or chat · 02 Your skin profile · 03 Picks from Pilgrim's catalog · 04 Your routine) → feature highlights → short FAQ → footer disclaimer. Sticky header with a menu.
-- **Numbered labels** like "01 / 08" on quiz cards, routine steps and tour steps.
-- **Motion:** subtle scroll-reveal and smooth transitions; hover/tap lift on interactive elements; friendly empty states ("Your shelf is waiting ✨"); the "?" help button floats in a corner.
-- Micro-delight: a jar progress fill, products dropping onto the shelf, a sparkle when the routine is ready, and playful loading lines ("Asking your pores nicely…", "Consulting the serum council…").
-- Respect `prefers-reduced-motion`.
-- Large tap targets (44px+), readable text and good contrast.
+  - All pairs checked for WCAG AA. Text always sits on a solid surface or behind a dark scrim, never directly on photos or effects. Tokens live in `frontend/src/index.css` under `@theme` (Tailwind v4 has no `tailwind.config`)
+- **Type:** a refined serif for headings (Fraunces) with one italic accent word ("Find your skin's *compass* in 60 seconds"), a clean sans for body (Inter Tight). Self-hosted, 16px+ body. Prices use the sans (Fraunces' 1 looks like an l).
+- **Landing** (full-bleed, fills 375px and 1440px):
+  - Hero fills the first screen: real product photos from `GET /products` float around the headline (mixed sizes and tilts, slow drift, parallax on mouse and on device tilt where no permission prompt is needed, draggable, tap for the name; 12 on phones, 16 on desktop in the side columns). A big compass whose needle follows the cursor (scroll on touch) and swings to the Start button on hover/focus. Draggable die-cut stickers ("Sunscreen skipper", "Night owl skin", "Humid Mumbai", "Exam-week glow").
+  - Two tilted marquee ribbons of ingredients and concerns from the catalog, scrolling in opposite directions (pause on hover).
+  - Numbered "How it works" (01–04), a **bento grid** of features with tiny live previews (each opens its feature), giant outlined words (GLOW, ROUTINE, COMPASS) that fill with peach on scroll, and a short FAQ.
+- **Routine page:** a sunrise sky (AM) or a starry night (PM) behind everything, crossfading on toggle. Mood effects: humid → droplets, dry/cold → snowflakes, travel → plane/suitcase stickers, lazy → a sleepy mascot with "zzz". Confetti when a routine lands. Two columns on desktop.
+- **Juicy quiz:** ✨ (right) / 🙅 (left) bursts, `navigator.vibrate(15)` where supported, a budget card last.
+- **Sticker chips:** concern chips look like tilted die-cut stickers you can drag a little (they snap back).
+- **Texture:** a subtle film-grain overlay and soft drifting colour blobs so black never looks flat.
+- **Numbered labels** like "01 / 09" on quiz cards, routine steps and tour steps.
+- **Motion rules:** transform/opacity only, capped particle counts, offscreen loops paused, everything static for `prefers-reduced-motion`. Targets: Lighthouse mobile performance ≥ 80, accessibility ≥ 90.
+- Micro-delight: a jar progress fill, products dropping onto the shelf, confetti when the routine is ready, and playful loading lines ("Asking your pores nicely…", "Consulting the serum council…").
+- Large tap targets (44px+), readable text and good contrast; the "?" help button floats in a corner and slides away while scrolling down.
 
 ## Build plan (2 days)
 **Day 1 (Dec 13): working core**

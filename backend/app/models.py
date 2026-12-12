@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 Concern = Literal["acne", "oiliness", "dryness", "dullness", "pigmentation",
                   "sensitivity", "fine_lines", "dark_circles", "large_pores", "uneven_texture"]
@@ -14,6 +14,9 @@ ALL_CONCERNS: tuple[str, ...] = Concern.__args__
 ALL_SKIN_TYPES: tuple[str, ...] = SkinType.__args__
 
 MAX_TEXT = 500
+
+# Budget = how much the shopper wants to spend on the routine (one-time cost of the products).
+BUDGET_MIN, BUDGET_MAX = 300, 10_000
 
 
 class Product(BaseModel):
@@ -36,6 +39,16 @@ class SkinProfile(BaseModel):
     sensitivity: Literal["low", "medium", "high"] = "low"
     notes: str | None = Field(default=None, max_length=300)   # short summary from chat
     needs_dermatologist: bool = False
+    # Optional spend for the whole routine in rupees (unique products, counted once). None = no limit.
+    budget_inr: int | None = None
+
+    @field_validator("budget_inr", mode="before")
+    @classmethod
+    def clamp_budget(cls, value):
+        """Clamp to 300-10,000 instead of rejecting, so a stray "budget 200" never breaks a request."""
+        if value is None:
+            return None
+        return max(BUDGET_MIN, min(BUDGET_MAX, round(float(value))))
 
 
 class RoutineStep(BaseModel):
@@ -93,5 +106,7 @@ class RoutineOut(BaseModel):
     timeline: list[TimelineStop]
     summary: str
     total_price_inr: int          # each product counted once, even if in AM and PM
+    budget_inr: int | None = None        # the shopper's budget, if they set one
+    within_budget: bool | None = None    # None when there is no budget
     needs_dermatologist: bool
     source: Literal["ai", "fallback"]

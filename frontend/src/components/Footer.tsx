@@ -1,6 +1,6 @@
 export function Footer() {
   return (
-    <footer className="mx-auto mt-16 max-w-xl border-t border-line px-5 pb-28 pt-8 text-sm text-muted">
+    <footer className="mx-auto mt-10 max-w-6xl border-t border-line px-5 pb-28 pt-8 text-sm text-muted">
       <p className="mb-3 text-paper">
         🩺 Not medical advice. Patch-test new products. See a dermatologist for persistent or severe skin issues.
       </p>

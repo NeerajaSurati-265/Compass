@@ -34,5 +34,6 @@ export function quizToProfile(yes: Set<string>): SkinProfile {
     sensitivity: sensitive ? 'high' : 'low',
     notes: null,
     needs_dermatologist: false,
+    budget_inr: null,
   }
 }

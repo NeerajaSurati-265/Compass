@@ -30,6 +30,8 @@ export interface SkinProfile {
   sensitivity: Sensitivity
   notes: string | null
   needs_dermatologist: boolean
+  /** How much to spend on the routine (one-time cost of the products), in ₹. null = no limit. */
+  budget_inr: number | null
 }
 
 export interface RoutineStep {
@@ -60,6 +62,8 @@ export interface RoutineOut {
   timeline: TimelineStop[]
   summary: string
   total_price_inr: number
+  budget_inr?: number | null       // optional: older backends don't send it
+  within_budget?: boolean | null   // null when there is no budget
   needs_dermatologist: boolean
   source: Source
 }
@@ -70,7 +74,7 @@ export interface ExtractResponse {
 }
 
 export const EMPTY_PROFILE: SkinProfile = {
-  skin_type: null, concerns: [], sensitivity: 'low', notes: null, needs_dermatologist: false,
+  skin_type: null, concerns: [], sensitivity: 'low', notes: null, needs_dermatologist: false, budget_inr: null,
 }
 
 export const CONCERN_LABELS: Record<Concern, string> = {

@@ -65,3 +65,54 @@ button { cursor: pointer; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .sparkle { display: none; }
 }
+
+/* ---------- Texture: film grain over everything, so black never looks flat. ---------- */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Drifting colour blobs (radial gradients: cheap, no blur filter). ---------- */
+@keyframes blob-drift { 0%, 100% { transform: translate3d(0, 0, 0) scale(1) } 50% { transform: translate3d(6%, -8%, 0) scale(1.12) } }
+.blob { position: absolute; border-radius: 9999px; animation: blob-drift 18s ease-in-out infinite; will-change: transform; }
+
+/* ---------- Marquee ribbons ---------- */
+@keyframes marquee { from { transform: translate3d(0, 0, 0) } to { transform: translate3d(-50%, 0, 0) } }
+.marquee-track { animation: marquee var(--marquee-speed, 40s) linear infinite; }
+.marquee-reverse .marquee-track { animation-direction: reverse; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+
+/* ---------- Collage drift ---------- */
+@keyframes float { 0%, 100% { transform: translate3d(0, 0, 0) } 50% { transform: translate3d(var(--fx, 6px), var(--fy, -10px), 0) } }
+.float { animation: float var(--fd, 9s) ease-in-out infinite; }
+
+/* ---------- Bento previews: only animate while their card is on screen ---------- */
+[data-play="false"] * { animation-play-state: paused !important; }
+@keyframes swipe-demo { 0%, 15% { transform: translateX(0) rotate(0) } 35% { transform: translateX(55%) rotate(12deg); opacity: 0 } 36% { transform: translateX(0) rotate(0); opacity: 0 } 50%, 65% { opacity: 1; transform: translateX(0) } 85% { transform: translateX(-55%) rotate(-12deg); opacity: 0 } 100% { opacity: 0 } }
+@keyframes drop-demo { 0% { transform: translateY(-140%); opacity: 0 } 25%, 80% { transform: translateY(0); opacity: 1 } 100% { transform: translateY(0); opacity: 0 } }
+@keyframes tick-demo { 0%, 20% { left: 0% } 25%, 45% { left: 33% } 50%, 70% { left: 66% } 75%, 95% { left: 100% } 100% { left: 0% } }
+@keyframes cycle-demo { 0%, 22% { transform: translateY(0) } 25%, 47% { transform: translateY(-25%) } 50%, 72% { transform: translateY(-50%) } 75%, 97% { transform: translateY(-75%) } 100% { transform: translateY(0) } }
+@keyframes type-demo { from { width: 0 } to { width: 100% } }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-4deg) } 50% { transform: translateY(-6px) rotate(4deg) } }
+.bob { animation: bob 3s ease-in-out infinite; }
+
+/* ---------- Sky scenes and mood weather ---------- */
+@keyframes twinkle { 0%, 100% { opacity: 0.25 } 50% { opacity: 1 } }
+@keyframes fall { from { transform: translate3d(0, -10vh, 0) } to { transform: translate3d(var(--sway, 0px), 110vh, 0) } }
+@keyframes fall-spin { from { transform: translate3d(0, -10vh, 0) rotate(0) } to { transform: translate3d(var(--sway, 0px), 110vh, 0) rotate(360deg) } }
+@keyframes fly { from { transform: translate3d(-15vw, 0, 0) rotate(-6deg) } to { transform: translate3d(115vw, -6vh, 0) rotate(6deg) } }
+@keyframes zzz { 0% { transform: translate(0, 0) scale(0.6); opacity: 0 } 30% { opacity: 1 } 100% { transform: translate(14px, -26px) scale(1.1); opacity: 0 } }
+@keyframes confetti { 0% { transform: translate3d(0, 0, 0) rotate(0); opacity: 1 } 100% { transform: translate3d(var(--cx), 105vh, 0) rotate(var(--cr)); opacity: 0.9 } }
+
+/* Outlined giant words that fill on scroll. */
+.outline-word { -webkit-text-stroke: 1.5px var(--color-muted); color: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  .blob, .marquee-track, .float, .bob, .weather-particle, .confetti-piece { animation: none !important; }
+  .weather-particle, .confetti-piece { display: none; }
+}

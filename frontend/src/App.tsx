@@ -9,26 +9,34 @@ import { HelpButton } from './components/HelpButton'
 import { LoadingLines, WakingNote } from './components/LoadingLines'
 import { Mascot } from './components/Mascot'
 import { ModeChips } from './components/ModeChips'
+import { MoodEffects } from './components/MoodEffects'
+import { SkyScene } from './components/SkyScene'
+import type { CollageItem } from './components/hero/Collage'
 import { ShareCard } from './components/ShareCard'
 import { Toast } from './components/Toast'
 import { TourProvider, type TourScreen, type TourStepDef } from './components/Tour'
 import demoRoutineJson from './data/demoRoutine.json'
-import { ApiError, buildRoutine, getDemoRoutine, health, onWakingChange } from './lib/api'
+import { ApiError, buildRoutine, getDemoRoutine, getProducts, health, onWakingChange } from './lib/api'
 import { ExplorerProvider, useExplorer } from './lib/explorer'
 import { getItem, setItem, TOUR_DONE_KEY } from './lib/storage'
 import { Chat } from './pages/Chat'
 import { Landing } from './pages/Landing'
 import { Quiz } from './pages/Quiz'
-import { Routine } from './pages/Routine'
-import { EMPTY_PROFILE, type Mode, type RoutineOut, type SkinProfile } from './types'
+import { Routine, type TimeOfDay } from './pages/Routine'
+import { EMPTY_PROFILE, type Mode, type Product, type RoutineOut, type SkinProfile } from './types'
 
 type View = 'landing' | 'quiz' | 'chat' | 'loading' | 'routine' | 'error'
 
 // Same profile the backend uses for GET /routine/demo (backend/app/fallback.py DEMO_PROFILE).
 const DEMO_PROFILE: SkinProfile = {
   skin_type: 'combination', concerns: ['dullness', 'oiliness'], sensitivity: 'low', notes: null, needs_dermatologist: false,
+  budget_inr: null,
 }
 const BUNDLED_DEMO = demoRoutineJson as RoutineOut
+// Photos for the hero collage until GET /products answers (the server may still be waking up).
+const DEMO_COLLAGE: CollageItem[] = [...BUNDLED_DEMO.am, ...BUNDLED_DEMO.pm]
+  .filter((s, i, all) => s.image && all.findIndex((o) => o.product_id === s.product_id) === i)
+  .map((s) => ({ name: s.name, image: s.image }))
 
 /** Demo routine for the tour and "Try it" links: from the API, or the bundled copy if that fails. */
 async function loadDemo(): Promise<RoutineOut> {
@@ -64,9 +72,18 @@ function Compass() {
   // While the tour runs it shows its own screens with the demo routine; the user's state is untouched.
   const [tour, setTour] = useState<{ screen: TourScreen; routine: RoutineOut } | null>(null)
   const pendingScroll = useRef<string | null>(null)
+  const [products, setProducts] = useState<Product[]>([])
+  const [time, setTime] = useState<TimeOfDay>('am')
 
-  // Warm the Render instance as soon as the page opens (long timeout: free tier sleeps).
-  useEffect(() => { health().catch(() => { /* the first real call retries */ }) }, [])
+  // Warm the Render instance as soon as the page opens (long timeout: free tier sleeps),
+  // then load the catalog for the hero collage and the marquee.
+  useEffect(() => {
+    health().catch(() => { /* the first real call retries */ })
+      .finally(() => getProducts().then(setProducts).catch(() => { /* demo photos stay */ }))
+  }, [])
+  const collage: CollageItem[] = products.length
+    ? products.filter((p) => p.image).map((p) => ({ name: p.name, image: p.image }))
+    : DEMO_COLLAGE
   useEffect(() => onWakingChange(setWaking), [])
 
   const screen = tour?.screen ?? view
@@ -192,9 +209,13 @@ function Compass() {
             <div className="mx-auto mt-3 flex max-w-md justify-center px-5"><WakingNote /></div>
           )}
 
+          {screen === 'routine' && shownRoutine && <SkyScene time={time} />}
+          {screen === 'routine' && shownRoutine && !tour && <MoodEffects mode={mode} />}
+
           <main className="pt-2">
             {screen === 'landing' && (
               <Landing onQuiz={() => setView('quiz')} onChat={() => setView('chat')}
+                onTry={(t) => tryFeature(t, tourApi.start)} products={products} collage={collage}
                 mascot={<Mascot offerTour={offerTour && !tour} onShowMe={tourApi.start} onExplore={dismissTourOffer} />} />
             )}
             {screen === 'quiz' && (
@@ -226,7 +247,8 @@ function Compass() {
               </div>
             )}
             {screen === 'routine' && shownRoutine && (
-              <Routine routine={shownRoutine} shelfKey={tour ? 'tour' : shelfKey}
+              <Routine routine={shownRoutine} shelfKey={tour ? 'tour' : shelfKey} time={time} onTime={setTime}
+                celebrate={!tour}
                 busy={modeBusy && !tour ? <LoadingLines waking={waking} /> : undefined}
                 onEdit={() => setView('chat')} onRestart={restart} onOpenProduct={() => explorer.mark('product')}>
                 <GlowTimeline key={tour ? 'tour' : shelfKey} stops={shownRoutine.timeline} onUse={() => explorer.mark('timeline')} />

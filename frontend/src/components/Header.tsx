@@ -20,8 +20,8 @@ export function Header({ items, explorer, onHome }: { items: MenuItem[]; explore
 
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-ink/80 backdrop-blur-md">
-      <div className="mx-auto flex max-w-xl items-center justify-between gap-3 px-5 py-3">
-        <button onClick={onHome} className="flex min-h-11 items-center gap-2 text-left" aria-label="Compass home">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3">
+        <button onClick={onHome} className="flex min-h-11 items-center gap-2 text-left" title="Compass home">
           <img src="/favicon.svg" alt="" className="size-8" />
           <span className="leading-tight">
             <span className="display block text-xl">Compass</span>

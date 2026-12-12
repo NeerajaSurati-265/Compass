@@ -65,9 +65,12 @@ def prefilter(profile: SkinProfile, mode: Mode = "default") -> list[Product]:
     1. Skin type must match (or the user didn't say).
     2. Concerns must overlap (if the user picked any).
     3. High sensitivity drops retinol and AHA/BHA products.
-    4. Always keep at least one cleanser, moisturiser and sunscreen.
+    4. A budget drops any single product that costs more than the whole budget.
+    5. Always keep at least one cleanser, moisturiser and sunscreen.
     """
     allowed = [p for p in load_products() if fits_skin_type(p, profile)]
+    if profile.budget_inr is not None:
+        allowed = [p for p in allowed if p.price_inr <= profile.budget_inr]
     if profile.sensitivity == "high":
         allowed = [p for p in allowed if not (is_retinoid(p) or is_acid(p))]
 

@@ -1,5 +1,6 @@
 import { toPng } from 'html-to-image'
 import { useRef, useState } from 'react'
+import { rupees } from '../lib/steps'
 import { CONCERN_LABELS, type Concern, type RoutineOut } from '../types'
 import { Button } from './Button'
 
@@ -88,6 +89,10 @@ export function ShareCard({ routine, concerns, onShared, onToast }: {
           <div><p className="text-xs uppercase tracking-[0.14em] text-[#A39E98]">🌙 Night</p>{list(routine.pm)}</div>
         </div>
         <p className="mt-4 font-serif text-lg italic text-[#FF9F6E]">{routine.summary}</p>
+        <p className="mt-3 text-sm text-[#A39E98]">
+          Total <span className="font-semibold text-[#F4EFE9]">{rupees(routine.total_price_inr)}</span>
+          {routine.budget_inr ? <> of {rupees(routine.budget_inr)} budget{routine.within_budget ? ' ✓' : ''}</> : ' · each product counted once'}
+        </p>
         <p className="mt-4 border-t border-[#2A2A2E] pt-3 text-xs text-[#A39E98]">
           {site.replace(/^https?:\/\//, '')} · a routine finder concept for Pilgrim
         </p>

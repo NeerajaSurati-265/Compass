@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app import llm
+from app.budget import fit_budget, is_within_budget, unique_total
 from app.catalog import get_by_id, load_products, prefilter
 from app.fallback import DEMO_PROFILE, fallback_routine, gentle_routine
 from app.guardrails import check_symptoms, clean_routine, is_empty
@@ -99,7 +100,7 @@ def cache_put(key: tuple[str, str], value: Routine) -> None:
 # ---- helpers
 
 def merge_profiles(quiz: SkinProfile | None, chat: SkinProfile) -> SkinProfile:
-    """Chat wins on conflicts; concerns from both are kept."""
+    """Chat wins on conflicts (including the budget, if the chat mentions one); concerns from both are kept."""
     if quiz is None:
         return chat
     concerns = list(dict.fromkeys(chat.concerns + quiz.concerns))   # keep order, no duplicates
@@ -109,10 +110,11 @@ def merge_profiles(quiz: SkinProfile | None, chat: SkinProfile) -> SkinProfile:
         sensitivity=chat.sensitivity if chat.sensitivity != "low" else quiz.sensitivity,
         notes=chat.notes or quiz.notes,
         needs_dermatologist=chat.needs_dermatologist or quiz.needs_dermatologist,
+        budget_inr=chat.budget_inr if chat.budget_inr is not None else quiz.budget_inr,
     )
 
 
-def to_output(routine: Routine, needs_dermatologist: bool, source: str) -> RoutineOut:
+def to_output(routine: Routine, needs_dermatologist: bool, source: str, budget_inr: int | None = None) -> RoutineOut:
     """Join product details (name, price, url, image) from products.json into every step."""
     def join(steps):
         out = []
@@ -121,10 +123,9 @@ def to_output(routine: Routine, needs_dermatologist: bool, source: str) -> Routi
             out.append(StepOut(**s.model_dump(), name=p.name, price_inr=p.price_inr,
                                url=p.url, image=p.image, category=p.category))
         return out
-    am, pm = join(routine.am), join(routine.pm)
-    unique = {s.product_id: s.price_inr for s in am + pm}
-    return RoutineOut(am=am, pm=pm, timeline=routine.timeline, summary=routine.summary,
-                      total_price_inr=sum(unique.values()),
+    return RoutineOut(am=join(routine.am), pm=join(routine.pm), timeline=routine.timeline,
+                      summary=routine.summary, total_price_inr=unique_total(routine),
+                      budget_inr=budget_inr, within_budget=is_within_budget(routine, budget_inr),
                       needs_dermatologist=needs_dermatologist, source=source)
 
 
@@ -170,27 +171,28 @@ def routine(body: RoutineRequest):
 
     # Severe symptoms: no AI, only a gentle basic routine and the dermatologist notice.
     if symptoms == "severe":
-        result = to_output(gentle_routine(profile), True, "fallback")
+        result = to_output(gentle_routine(profile), True, "fallback", profile.budget_inr)
         return json_with_source(result, "fallback", "severe_symptoms")
 
     # The cached value is the checked routine, not the response, so needs_dermatologist
-    # still comes from this request's own text.
+    # still comes from this request's own text. The key holds the whole profile, budget included.
     key = (profile.model_dump_json(exclude={"needs_dermatologist"}), body.mode)
     cached = cache_get(key)
     if cached:
-        return json_with_source(to_output(cached, needs_derm, "ai"), "ai", "cache")
+        return json_with_source(to_output(cached, needs_derm, "ai", profile.budget_inr), "ai", "cache")
 
     try:
         built = llm.build_routine(profile, body.mode, prefilter(profile, body.mode))
-        cleaned = clean_routine(built, body.mode)
+        cleaned = fit_budget(clean_routine(built, body.mode), profile)
         if is_empty(cleaned):
             raise llm.LLMError("routine empty after guardrails", reason="invalid")
         cache_put(key, cleaned)
-        result, reason = to_output(cleaned, needs_derm, "ai"), "-"
+        result, reason = to_output(cleaned, needs_derm, "ai", profile.budget_inr), "-"
     except llm.LLMError as error:
         log.warning("routine failed (reason=%s), using fallback: %s", error.reason,
                     type(error.__cause__ or error).__name__)
-        result = to_output(clean_routine(fallback_routine(profile, body.mode), body.mode), needs_derm, "fallback")
+        backup = clean_routine(fallback_routine(profile, body.mode), body.mode)
+        result = to_output(backup, needs_derm, "fallback", profile.budget_inr)
         reason = error.reason
     return json_with_source(result, result.source, reason)
 

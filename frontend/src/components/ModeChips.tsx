@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import { modeFromWeather } from '../lib/weather'
+import { SleepyMascot } from './MoodEffects'
 import type { Mode } from '../types'
 
 const CHIPS: { mode: Exclude<Mode, 'default'>; label: string; icon: string }[] = [
@@ -49,6 +50,7 @@ export function ModeChips({ mode, busy, onChange }: { mode: Mode; busy: boolean;
           📍 {locating ? 'Checking the sky…' : 'Use my weather'}
         </motion.button>
       </div>
+      {mode === 'lazy' && !busy && <div className="mt-4"><SleepyMascot /></div>}
       {weatherMsg && <p className="mt-3 text-muted" role="status">{weatherMsg}</p>}
       {mode !== 'default' && !busy && (
         <p className="mt-3 text-sm text-muted">Tap the highlighted chip again to go back to your everyday routine.</p>
