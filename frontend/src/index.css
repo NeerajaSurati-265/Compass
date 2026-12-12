@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+/* Compass design tokens (Tailwind v4 keeps theme config in CSS via @theme).
+   Contrast checked for WCAG AA: ink on cream 13.6:1, blush-deep on white 5.9:1,
+   sage-deep on white 6.0:1, muted on cream 5.6:1. */
+@theme {
+  --color-cream: #FFF9F5;
+  --color-ink: #2E2A28;
+  --color-muted: #6B635E;
+  --color-blush: #F7B9A1;        /* primary surface, ink text on top */
+  --color-blush-light: #FDE6DC;
+  --color-blush-deep: #A8452C;   /* primary text/links, white text on top */
+  --color-sage: #C9DBC3;
+  --color-sage-deep: #4E6B48;
+  --color-lavender: #DCD3F0;
+  --color-lavender-deep: #5B4A8A;
+  --color-wood: #D9B38C;
+  --color-wood-dark: #A9825D;
+
+  --font-sans: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --shadow-soft: 0 6px 24px -8px rgb(46 42 40 / 0.18), 0 2px 6px -2px rgb(46 42 40 / 0.08);
+  --shadow-lift: 0 14px 32px -10px rgb(46 42 40 / 0.28);
+}
+
+html { font-size: 16px; -webkit-tap-highlight-color: transparent; }
+body {
+  @apply bg-cream text-ink font-sans antialiased;
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+:focus-visible { outline: 3px solid var(--color-lavender-deep); outline-offset: 2px; border-radius: 0.75rem; }
+button { cursor: pointer; }
+
+@keyframes sparkle { 0% { transform: scale(0) rotate(0); opacity: 1 } 100% { transform: scale(1.4) rotate(90deg) translate(var(--dx), var(--dy)); opacity: 0 } }
+@keyframes glow { 0%, 100% { filter: drop-shadow(0 0 4px rgb(247 185 161 / 0.6)) } 50% { filter: drop-shadow(0 0 12px rgb(247 185 161 / 0.95)) } }
+.animate-glow { animation: glow 2.4s ease-in-out infinite; }
+.sparkle { animation: sparkle 900ms ease-out forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .sparkle { display: none; }
+}
