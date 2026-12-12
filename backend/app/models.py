@@ -1,0 +1,97 @@
+"""Pydantic models: the shapes of products, profiles, routines and API requests/responses."""
+
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+Concern = Literal["acne", "oiliness", "dryness", "dullness", "pigmentation",
+                  "sensitivity", "fine_lines", "dark_circles", "large_pores", "uneven_texture"]
+SkinType = Literal["oily", "dry", "combination", "normal", "sensitive"]
+Mode = Literal["default", "humid", "dry_cold", "travel", "lazy"]
+Category = Literal["cleanser", "toner", "serum", "moisturiser", "sunscreen", "eye", "mask"]
+
+ALL_CONCERNS: tuple[str, ...] = Concern.__args__
+ALL_SKIN_TYPES: tuple[str, ...] = SkinType.__args__
+
+MAX_TEXT = 500
+
+
+class Product(BaseModel):
+    id: str
+    name: str
+    category: Category
+    price_inr: int
+    key_ingredients: list[str]
+    concerns: list[Concern]
+    skin_types: list[SkinType]
+    time_of_day: list[Literal["am", "pm"]]
+    usage: str
+    url: str
+    image: str = ""
+
+
+class SkinProfile(BaseModel):
+    skin_type: SkinType | None = None
+    concerns: list[Concern] = Field(default_factory=list, max_length=10)
+    sensitivity: Literal["low", "medium", "high"] = "low"
+    notes: str | None = Field(default=None, max_length=300)   # short summary from chat
+    needs_dermatologist: bool = False
+
+
+class RoutineStep(BaseModel):
+    step: int
+    product_id: str
+    reason: str          # why it fits this user
+    how_to_use: str
+
+
+class TimelineStop(BaseModel):
+    week: Literal[1, 2, 4, 8]
+    expectation: str
+    tip: str
+
+
+class Routine(BaseModel):
+    am: list[RoutineStep]
+    pm: list[RoutineStep]
+    timeline: list[TimelineStop]
+    summary: str         # one line for the share card
+
+
+# ---- API requests ----
+
+class ExtractRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=MAX_TEXT)
+    quiz_profile: SkinProfile | None = None
+
+
+class RoutineRequest(BaseModel):
+    profile: SkinProfile
+    mode: Mode = "default"
+    text: str | None = Field(default=None, max_length=MAX_TEXT)   # chat text, only for the safety check
+
+
+# ---- API responses ----
+
+class ExtractResponse(BaseModel):
+    profile: SkinProfile
+    source: Literal["ai", "fallback"]
+
+
+class StepOut(RoutineStep):
+    """A routine step with the product details joined in from products.json."""
+    name: str
+    price_inr: int
+    url: str
+    image: str
+    category: Category
+
+
+class RoutineOut(BaseModel):
+    am: list[StepOut]
+    pm: list[StepOut]
+    timeline: list[TimelineStop]
+    summary: str
+    total_price_inr: int          # each product counted once, even if in AM and PM
+    needs_dermatologist: bool
+    source: Literal["ai", "fallback"]

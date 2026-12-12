@@ -1,0 +1,35 @@
+# Render Blueprint for the Compass backend (FastAPI).
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: compass-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      # Render needs the full version. 3.12.16 is the latest 3.12 release on python.org.
+      - key: PYTHON_VERSION
+        value: 3.12.16
+      - key: ENV
+        value: production
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_MODEL_FAST
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_MODEL_SMART
+        value: gemini-3.5-flash-lite
+      # Values below are entered in the Render dashboard (sync: false), never committed.
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false
+      # Only needed if LLM_PROVIDER=claude.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: MODEL_FAST
+        sync: false
+      - key: MODEL_SMART
+        sync: false
