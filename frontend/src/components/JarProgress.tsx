@@ -11,19 +11,19 @@ export function JarProgress({ done, total }: { done: number; total: number }) {
         <defs>
           <clipPath id="jar-body"><rect x="6" y="18" width="48" height="52" rx="12" /></clipPath>
           <linearGradient id="jar-fill" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stopColor="#FDE6DC" />
-            <stop offset="1" stopColor="#F7B9A1" />
+            <stop offset="0" stopColor="#FFD2BA" />
+            <stop offset="1" stopColor="#FF9F6E" />
           </linearGradient>
         </defs>
-        <rect x="12" y="4" width="36" height="12" rx="4" fill="#C9DBC3" stroke="#2E2A28" strokeWidth="2" />
+        <rect x="12" y="4" width="36" height="12" rx="4" fill="#1C1C1F" stroke="#F4EFE9" strokeWidth="2" />
         <g clipPath="url(#jar-body)">
           <motion.rect x="6" width="48" height="60" fill="url(#jar-fill)"
             initial={false} animate={{ y: fillTop }} transition={{ type: 'spring', stiffness: 120, damping: 18 }} />
         </g>
-        <rect x="6" y="18" width="48" height="52" rx="12" fill="none" stroke="#2E2A28" strokeWidth="2.5" />
+        <rect x="6" y="18" width="48" height="52" rx="12" fill="none" stroke="#F4EFE9" strokeWidth="2.5" />
         <path d="M14 28 Q14 24 18 24" stroke="white" strokeWidth="3" fill="none" strokeLinecap="round" />
       </svg>
-      <span className="font-semibold text-muted">{done} / {total}</span>
+      <span className="label-num">{String(done).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
     </div>
   )
 }

@@ -9,12 +9,12 @@ export function ConcernChips({ profile, onChange }: {
   const removeConcern = (c: Concern) => onChange({ ...profile, concerns: profile.concerns.filter((x) => x !== c) })
   const chips: { key: string; label: string; tone: string; remove: () => void }[] = [
     ...(profile.skin_type ? [{
-      key: 'type', label: SKIN_TYPE_LABELS[profile.skin_type], tone: 'bg-lavender',
+      key: 'type', label: SKIN_TYPE_LABELS[profile.skin_type], tone: 'border-sage/50 text-sage',
       remove: () => onChange({ ...profile, skin_type: null }),
     }] : []),
-    ...profile.concerns.map((c) => ({ key: c, label: CONCERN_LABELS[c], tone: 'bg-blush-light', remove: () => removeConcern(c) })),
+    ...profile.concerns.map((c) => ({ key: c, label: CONCERN_LABELS[c], tone: 'border-peach/50 text-paper', remove: () => removeConcern(c) })),
     ...(profile.sensitivity !== 'low' ? [{
-      key: 'sens', label: `${profile.sensitivity} sensitivity`, tone: 'bg-sage',
+      key: 'sens', label: `${profile.sensitivity} sensitivity`, tone: 'border-line text-muted',
       remove: () => onChange({ ...profile, sensitivity: 'low' as const }),
     }] : []),
   ]
@@ -28,10 +28,10 @@ export function ConcernChips({ profile, onChange }: {
         {chips.map((chip) => (
           <motion.li key={chip.key} layout initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.6, opacity: 0 }} transition={{ type: 'spring', stiffness: 400, damping: 22 }}>
-            <span className={`inline-flex min-h-11 items-center gap-1 rounded-full ${chip.tone} py-1 pl-4 pr-1 font-semibold`}>
+            <span className={`inline-flex min-h-11 items-center gap-1 rounded-full border bg-raised ${chip.tone} py-1 pl-4 pr-1 font-medium`}>
               {chip.label}
               <button onClick={chip.remove} aria-label={`Remove ${chip.label}`}
-                className="grid size-9 place-items-center rounded-full text-lg hover:bg-white/70">×</button>
+                className="grid size-9 place-items-center rounded-full text-lg hover:bg-line">×</button>
             </span>
           </motion.li>
         ))}

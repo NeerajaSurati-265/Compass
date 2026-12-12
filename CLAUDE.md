@@ -224,17 +224,19 @@ compass/
 ```
 
 ## Design direction
-- **Light theme only.** No dark mode toggle.
-  - Background: warm off-white / cream (e.g. `#FFF9F5`)
-  - Surfaces: white cards with soft shadows and large rounded corners (`rounded-2xl`)
-  - Accents: soft blush/peach for primary actions, plus muted sage or lavender as a secondary colour
-  - Text: deep warm grey (e.g. `#2E2A28`), never pure black; check WCAG AA contrast
-  - Define these as Tailwind theme tokens in `tailwind.config` so colours stay consistent
-- **Fun to explore:** every interactive element should react with a hover/tap lift, a soft bounce, or a sparkle on success. Empty states should be friendly ("Your shelf is waiting ✨"), and the "?" help button floats in a corner.
-- Feel: a clean, calm "beauty counter", with soft neutrals, one warm accent colour, rounded cards and gentle motion.
+(Updated Dec 13: replaces the earlier light "beauty counter" direction.)
+- **Dark editorial theme only.** No theme toggle. Style inspired by (not copied from) ashishtewari.in.
+  - Background near-black `#0A0A0B`; surfaces `#131315` / `#1C1C1F` with hairline borders
+  - Text off-white `#F4EFE9`, muted `#A39E98`
+  - One warm accent: peach/orange `#FF9F6E` (dark text on it); sage `#9CC4A4` only as a quiet secondary
+  - All pairs checked for WCAG AA. Tokens live in `frontend/src/index.css` under `@theme` (Tailwind v4 has no `tailwind.config`)
+- **Type:** a refined serif for headings (Fraunces) with one italic accent word ("Find your skin's *compass* in 60 seconds"), a clean sans for body (Inter Tight). Self-hosted, 16px+ body.
+- **Landing is a scrolling page:** hero with the two path buttons → numbered "How it works" (01 Swipe or chat · 02 Your skin profile · 03 Picks from Pilgrim's catalog · 04 Your routine) → feature highlights → short FAQ → footer disclaimer. Sticky header with a menu.
+- **Numbered labels** like "01 / 08" on quiz cards, routine steps and tour steps.
+- **Motion:** subtle scroll-reveal and smooth transitions; hover/tap lift on interactive elements; friendly empty states ("Your shelf is waiting ✨"); the "?" help button floats in a corner.
 - Micro-delight: a jar progress fill, products dropping onto the shelf, a sparkle when the routine is ready, and playful loading lines ("Asking your pores nicely…", "Consulting the serum council…").
 - Respect `prefers-reduced-motion`.
-- Large tap targets, readable text (16px+ body) and good contrast.
+- Large tap targets (44px+), readable text and good contrast.
 
 ## Build plan (2 days)
 **Day 1 (Dec 13): working core**

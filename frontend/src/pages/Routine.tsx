@@ -25,10 +25,11 @@ export function Routine({ routine, shelfKey, busy, children, onEdit, onRestart, 
     <section className="mx-auto flex max-w-xl flex-col gap-5 px-5 pt-4">
       <div className="relative text-center">
         <Sparkles key={shelfKey} />
-        <h1 className="text-3xl font-extrabold">Your routine is ready ✨</h1>
-        <p className="mt-1 text-muted">{routine.summary}</p>
-        <span className={`mt-2 inline-block rounded-full px-3 py-1 text-sm font-semibold ${
-          routine.source === 'ai' ? 'bg-lavender' : 'bg-sage'}`}
+        <p className="label-num">Your routine</p>
+        <h1 className="display mt-2 text-5xl">Ready to <em>glow</em></h1>
+        <p className="mt-3 text-muted">{routine.summary}</p>
+        <span className={`mt-3 inline-block rounded-full border px-3 py-1 text-sm font-medium ${
+          routine.source === 'ai' ? 'border-peach/60 text-peach' : 'border-sage/60 text-sage'}`}
           title={routine.source === 'ai' ? 'Picked by the AI from Pilgrim products, then checked in code'
             : 'A rule-based routine used when the AI is unavailable'}>
           {routine.source === 'ai' ? '✨ Picked by AI' : '🧰 Backup routine'}
@@ -38,12 +39,12 @@ export function Routine({ routine, shelfKey, busy, children, onEdit, onRestart, 
       {routine.needs_dermatologist && <DermNotice />}
 
       <div data-tour="ampm" role="tablist" aria-label="Morning or night routine"
-        className="mx-auto flex rounded-full bg-white p-1 shadow-soft">
+        className="mx-auto flex rounded-full border border-line bg-surface p-1">
         {(['am', 'pm'] as const).map((t) => (
           <button key={t} role="tab" aria-selected={time === t} onClick={() => setTime(t)}
-            className="relative min-h-11 rounded-full px-6 font-bold">
+            className={`relative min-h-11 rounded-full px-6 font-semibold ${time === t ? 'text-ink' : 'text-paper'}`}>
             {time === t && (
-              <motion.span layoutId="ampm-pill" className="absolute inset-0 rounded-full bg-blush"
+              <motion.span layoutId="ampm-pill" className="absolute inset-0 rounded-full bg-peach"
                 transition={{ type: 'spring', stiffness: 400, damping: 30 }} />
             )}
             <span className="relative">{t === 'am' ? '☀️ Morning' : '🌙 Night'}</span>
@@ -51,11 +52,11 @@ export function Routine({ routine, shelfKey, busy, children, onEdit, onRestart, 
         ))}
       </div>
 
-      {busy ?? <Shelf key={shelfKey + time} steps={steps}
-        onOpen={(s) => { setOpen(s); onOpenProduct?.() }} />}
+      <div id="shelf">{busy ?? <Shelf key={shelfKey + time} steps={steps}
+        onOpen={(s) => { setOpen(s); onOpenProduct?.() }} />}</div>
 
       <p className="text-center text-sm text-muted">
-        Whole routine: <span className="font-bold text-ink">{rupees(routine.total_price_inr)}</span> · each product counted once
+        Whole routine: <span className="font-semibold text-paper">{rupees(routine.total_price_inr)}</span> · each product counted once
       </p>
 
       {children}

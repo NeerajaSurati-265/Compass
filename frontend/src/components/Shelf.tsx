@@ -8,7 +8,7 @@ const PER_ROW = 4
 export function Shelf({ steps, onOpen }: { steps: StepOut[]; onOpen: (s: StepOut) => void }) {
   if (!steps.length) {
     return (
-      <div className="rounded-2xl bg-white px-4 py-10 text-center shadow-soft">
+      <div className="rounded-3xl border border-dashed border-line px-4 py-10 text-center">
         <p className="text-4xl" aria-hidden="true">🪞</p>
         <p className="mt-2 font-semibold">Your shelf is waiting ✨</p>
       </div>
@@ -19,7 +19,7 @@ export function Shelf({ steps, onOpen }: { steps: StepOut[]; onOpen: (s: StepOut
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="rounded-2xl bg-gradient-to-b from-[#F3ECE6] to-[#EADFD5] px-3 pt-6 shadow-soft">
+      <div className="rounded-3xl border border-line bg-gradient-to-b from-surface to-raised px-3 pt-6">
         {rows.map((row, r) => (
           <div key={r} className="mb-4">
             <ol className="grid grid-cols-4 gap-2 px-1" start={r * PER_ROW + 1}>
@@ -38,19 +38,19 @@ export function Shelf({ steps, onOpen }: { steps: StepOut[]; onOpen: (s: StepOut
                       aria-label={`Step ${n + 1}, ${STEP_LABEL[s.category]}: ${s.name}. Tap for details.`}
                     >
                       <span className="relative">
-                        <span className="absolute -left-1 -top-1 z-10 grid size-6 place-items-center rounded-full bg-ink text-xs font-bold text-white">
+                        <span className="absolute -left-1 -top-1 z-10 grid size-6 place-items-center rounded-full bg-peach text-xs font-bold text-ink">
                           {n + 1}
                         </span>
                         {s.image ? (
                           <img src={thumb(s.image)} alt="" loading="lazy" width={72} height={72}
-                            className="size-[68px] rounded-2xl bg-white object-cover shadow-soft sm:size-20" />
+                            className="size-[68px] rounded-2xl bg-paper object-cover shadow-soft sm:size-20" />
                         ) : (
-                          <span className="grid size-[68px] place-items-center rounded-2xl bg-white text-3xl shadow-soft sm:size-20">
+                          <span className="grid size-[68px] place-items-center rounded-2xl bg-paper text-3xl shadow-soft sm:size-20">
                             {STEP_EMOJI[s.category]}
                           </span>
                         )}
                       </span>
-                      <span className="text-sm font-bold">{STEP_LABEL[s.category]}</span>
+                      <span className="text-sm font-medium">{STEP_LABEL[s.category]}</span>
                     </motion.button>
                   </li>
                 )
@@ -66,13 +66,14 @@ export function Shelf({ steps, onOpen }: { steps: StepOut[]; onOpen: (s: StepOut
         {steps.map((s, n) => (
           <li key={s.product_id + s.step}>
             <motion.button onClick={() => onOpen(s)} whileHover={{ x: 3 }} whileTap={{ scale: 0.98 }}
-              className="flex min-h-12 w-full items-center gap-3 rounded-2xl bg-white px-4 py-2 text-left shadow-soft">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-blush-light text-sm font-bold">{n + 1}</span>
+              className="flex min-h-12 w-full items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-left hover:border-peach/50">
+              <span className="display w-8 shrink-0 text-xl text-peach">{String(n + 1).padStart(2, '0')}</span>
               <span className="flex-1">
-                <span className="block text-sm text-muted">{STEP_LABEL[s.category]}</span>
+                <span className="label-num block">{STEP_LABEL[s.category]}</span>
                 <span className="block font-semibold leading-snug">{s.name}</span>
+                <span className="mt-0.5 block text-peach">{rupees(s.price_inr)}</span>
               </span>
-              <span className="shrink-0 font-semibold">{rupees(s.price_inr)}</span>
+              <span className="shrink-0 text-muted" aria-hidden="true">→</span>
             </motion.button>
           </li>
         ))}

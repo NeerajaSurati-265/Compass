@@ -31,13 +31,13 @@ export function Modal({ open, onClose, label, children }: {
       {open && (
         <motion.div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="absolute inset-0 bg-ink/40" onClick={onClose} aria-hidden="true" />
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
           <motion.div role="dialog" aria-modal="true" aria-label={label}
-            className="relative max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-lift sm:rounded-2xl"
+            className="relative max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-line bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-lift sm:rounded-2xl"
             initial={{ y: 60 }} animate={{ y: 0 }} exit={{ y: 60 }}
             transition={{ type: 'spring', stiffness: 320, damping: 30 }}>
             <button ref={closeRef} onClick={onClose} aria-label="Close"
-              className="absolute right-3 top-3 grid size-11 place-items-center rounded-full bg-cream text-xl hover:bg-blush-light">×</button>
+              className="absolute right-3 top-3 grid size-11 place-items-center rounded-full bg-raised text-xl hover:bg-line">×</button>
             {children}
           </motion.div>
         </motion.div>

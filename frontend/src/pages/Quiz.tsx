@@ -44,14 +44,16 @@ export function Quiz({ onDone, onSkip }: { onDone: (p: SkinProfile) => void; onS
         <JarProgress done={index} total={QUIZ_CARDS.length} />
         <Button variant="ghost" onClick={onSkip}>Skip to chat →</Button>
       </div>
-      <p className="text-center text-muted">Swipe right if it's you, left if not. Arrow keys work too.</p>
+      <h1 className="display self-start text-4xl">Is this <em>you</em>?</h1>
+      <p className="-mt-3 self-start text-muted">Swipe right if it's you, left if not. Arrow keys work too.</p>
 
       <div className="relative h-80 w-full">
         <AnimatePresence custom={direction}>
           {card && (
             <motion.div key={card.id} className="absolute inset-0" custom={direction}
               variants={flyOut} exit="exit">
-              <SwipeCard card={card} onAnswer={answer} />
+              <SwipeCard card={card} onAnswer={answer}
+                label={`${String(index + 1).padStart(2, '0')} / ${String(QUIZ_CARDS.length).padStart(2, '0')}`} />
             </motion.div>
           )}
         </AnimatePresence>
@@ -59,7 +61,7 @@ export function Quiz({ onDone, onSkip }: { onDone: (p: SkinProfile) => void; onS
 
       <div className="flex w-full gap-3">
         <Button variant="secondary" className="flex-1" onClick={() => answer(false)} aria-label="Not me">✗ Not me</Button>
-        <Button variant="sage" className="flex-1" onClick={() => answer(true)} aria-label="That's me">✓ That's me</Button>
+        <Button className="flex-1" onClick={() => answer(true)} aria-label="That's me">✓ That's me</Button>
       </div>
       <Button variant="ghost" onClick={back} disabled={index === 0}>↩ Previous card</Button>
     </section>

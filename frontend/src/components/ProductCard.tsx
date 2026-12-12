@@ -10,24 +10,24 @@ export function ProductCard({ step, onClose }: { step: StepOut | null; onClose: 
           <div className="flex items-center gap-4 pr-10">
             {step.image && (
               <img src={thumb(step.image, 400)} alt={step.name} width={96} height={96}
-                className="size-24 shrink-0 rounded-2xl bg-cream object-cover" />
+                className="size-24 shrink-0 rounded-2xl bg-paper object-cover" />
             )}
             <div>
-              <p className="text-sm font-semibold text-sage-deep">{STEP_LABEL[step.category]}</p>
-              <h2 className="text-xl font-extrabold leading-snug">{step.name}</h2>
-              <p className="mt-1 text-lg font-bold">{rupees(step.price_inr)}</p>
+              <p className="label-num">{STEP_LABEL[step.category]}</p>
+              <h2 className="display mt-1 text-2xl leading-tight">{step.name}</h2>
+              <p className="mt-1 text-lg font-semibold text-peach">{rupees(step.price_inr)}</p>
             </div>
           </div>
-          <div className="rounded-2xl bg-blush-light p-4">
-            <h3 className="font-bold">💖 Why this is for you</h3>
+          <div className="rounded-2xl border border-peach/40 bg-peach-soft p-4">
+            <h3 className="font-semibold text-peach">Why this is for you</h3>
             <p className="mt-1">{step.reason}</p>
           </div>
-          <div className="rounded-2xl bg-sage/50 p-4">
-            <h3 className="font-bold">🧴 How to use</h3>
+          <div className="rounded-2xl border border-line bg-raised p-4">
+            <h3 className="font-semibold text-sage">How to use</h3>
             <p className="mt-1">{step.how_to_use}</p>
           </div>
           <a href={step.url} target="_blank" rel="noopener noreferrer"
-            className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-blush-deep px-5 py-3 font-bold text-white shadow-soft transition hover:-translate-y-0.5">
+            className="inline-flex min-h-12 items-center justify-center rounded-full bg-peach px-5 py-3 font-semibold text-ink shadow-glow transition hover:-translate-y-0.5">
             View on Pilgrim ↗
           </a>
           <p className="text-center text-xs text-muted">Opens Pilgrim's product page in a new tab. Patch-test first.</p>
